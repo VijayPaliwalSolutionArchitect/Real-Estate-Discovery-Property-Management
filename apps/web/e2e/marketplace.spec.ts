@@ -30,7 +30,9 @@ test.describe("PropSphere Marketplace E2E & Accessibility", () => {
     await page.getByLabel(/Listing Headline/i).fill("2 BHK Flat — No bachelors allowed");
     await page.getByLabel(/Description/i).fill("Near metro station");
 
-    await expect(page.getByRole("alert")).toContainText(/Fair-Housing Policy Block/i);
+    await expect(
+      page.getByRole("alert").filter({ hasText: /Fair-Housing Policy Block/i })
+    ).toBeVisible();
     await expect(page.getByRole("button", { name: /Submit for Verification/i })).toBeDisabled();
   });
 });

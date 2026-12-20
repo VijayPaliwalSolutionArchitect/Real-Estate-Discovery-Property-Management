@@ -30,6 +30,8 @@ out/
 dist/
 npm-debug.log*
 .pnpm-store/
+playwright-report/
+test-results/
 
 # Python
 __pycache__/
