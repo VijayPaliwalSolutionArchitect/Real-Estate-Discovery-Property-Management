@@ -67,6 +67,7 @@ public sealed class AppDbContext(
     public DbSet<VisitorPass> VisitorPasses => Set<VisitorPass>();
     public DbSet<AppUser> AppUsers => Set<AppUser>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<PaymentWebhookEvent> PaymentWebhookEvents => Set<PaymentWebhookEvent>();
     public DbSet<EventOutbox> OutboxEvents => Set<EventOutbox>();
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
@@ -234,6 +235,13 @@ public sealed class AppDbContext(
         {
             e.ToTable("refresh_token");
             e.HasKey(x => x.Id);
+        });
+
+        modelBuilder.Entity<PaymentWebhookEvent>(e =>
+        {
+            e.ToTable("payment_webhook_event");
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => new { x.Provider, x.ExternalEventId }).IsUnique();
         });
 
         modelBuilder.Entity<EventOutbox>(e =>
