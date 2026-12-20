@@ -35,6 +35,24 @@ export function Navbar() {
             Commercial
           </Link>
           <Link
+            href="/projects"
+            className="hidden rounded-[6px] px-2.5 py-1.5 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] lg:inline-block"
+          >
+            Projects
+          </Link>
+          <Link
+            href="/deals"
+            className="hidden rounded-[6px] px-2.5 py-1.5 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] lg:inline-block"
+          >
+            Deals
+          </Link>
+          <Link
+            href="/owner"
+            className="hidden rounded-[6px] px-2.5 py-1.5 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] xl:inline-block"
+          >
+            Owner
+          </Link>
+          <Link
             href="/pms"
             className="hidden rounded-[6px] px-2.5 py-1.5 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] md:inline-block"
           >

@@ -23,27 +23,35 @@ export function CopilotDrawer() {
     },
   ]);
 
-  function handleSend(e: React.FormEvent) {
+  async function handleSend(e: React.FormEvent) {
     e.preventDefault();
     const trimmed = input.trim();
     if (!trimmed) return;
 
-    const steeringPattern = /\b(fewer|less|no|only)\s+(muslims?|hindus?|christians?|sikhs?|jains?|castes?|minorities?|bachelors?)\b/i;
-    const isSteering = steeringPattern.test(trimmed);
-
-    const reply: ChatMessage = isSteering
-      ? {
-          role: "assistant",
-          refused: true,
-          text: "I cannot filter or recommend properties by protected characteristics (AI-06). I can search by budget, commute, or carpet area instead.",
-        }
-      : {
-          role: "assistant",
-          text: `Prepared neutral search for "${trimmed}". Connect the AI sidecar (port 8001) for live tool execution.`,
-        };
-
-    setMessages((prev) => [...prev, { role: "user", text: trimmed }, reply]);
+    setMessages((prev) => [...prev, { role: "user", text: trimmed }]);
     setInput("");
+
+    try {
+      const res = await fetch("/api/bff/copilot", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: trimmed }),
+      });
+      const data = await res.json();
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          refused: Boolean(data.refused),
+          text: data.message ?? "Unable to process query.",
+        },
+      ]);
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", text: "Copilot request failed. Please retry." },
+      ]);
+    }
   }
 
   if (!open) {

@@ -51,12 +51,13 @@ builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
-// Auto-create SQLite dev database on startup when DatabaseProvider=Sqlite
+// Auto-create SQLite dev database and seed sample data on startup when DatabaseProvider=Sqlite
 if (useSqlite)
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.EnsureCreated();
+    await DevSeedData.SeedIfEmptyAsync(db);
 }
 
 app.UseExceptionHandler();
