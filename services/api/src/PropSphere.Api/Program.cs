@@ -16,19 +16,46 @@ builder.Services.AddSingleton(MarketProfile.IndiaDefault);
 builder.Services.AddScoped<TenantContext>();
 builder.Services.AddScoped<RlsSessionInterceptor>();
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? Environment.GetEnvironmentVariable("DATABASE_URL")
-    ?? "Host=localhost;Port=5432;Database=propsphere_db;Username=propsphere;Password=propsphere_dev_change_me";
+// DatabaseProvider toggle: "Postgres" (default/production) or "Sqlite" (local dev without Docker/Postgres)
+var dbProvider = builder.Configuration["DatabaseProvider"]
+    ?? Environment.GetEnvironmentVariable("DatabaseProvider")
+    ?? "Postgres";
 
-builder.Services.AddDbContext<AppDbContext>((sp, options) =>
+var useSqlite = string.Equals(dbProvider, "Sqlite", StringComparison.OrdinalIgnoreCase);
+
+if (useSqlite)
 {
-    options.UseNpgsql(connectionString, npgsql => npgsql.UseNetTopologySuite());
-    options.AddInterceptors(sp.GetRequiredService<RlsSessionInterceptor>());
-});
+    var sqlitePath = builder.Configuration["SQLITE_PATH"]
+        ?? Environment.GetEnvironmentVariable("SQLITE_PATH")
+        ?? "propsphere.dev.db";
+
+    builder.Services.AddDbContext<AppDbContext>(options =>
+        options.UseSqlite($"Data Source={sqlitePath}"));
+}
+else
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+        ?? Environment.GetEnvironmentVariable("DATABASE_URL")
+        ?? "Host=localhost;Port=5432;Database=propsphere_db;Username=propsphere;Password=propsphere_dev_change_me";
+
+    builder.Services.AddDbContext<AppDbContext>((sp, options) =>
+    {
+        options.UseNpgsql(connectionString, npgsql => npgsql.UseNetTopologySuite());
+        options.AddInterceptors(sp.GetRequiredService<RlsSessionInterceptor>());
+    });
+}
 
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
+
+// Auto-create SQLite dev database on startup when DatabaseProvider=Sqlite
+if (useSqlite)
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.EnsureCreated();
+}
 
 app.UseExceptionHandler();
 
@@ -51,5 +78,8 @@ app.Use(async (ctx, next) =>
 app.MapHealthChecks("/healthz");
 app.MapListingsEndpoints();
 app.MapLeadsAndTrustEndpoints();
+app.MapMediaEndpoints();
+app.MapBillingEndpoints();
+app.MapAdminVerificationEndpoints();
 
 app.Run();

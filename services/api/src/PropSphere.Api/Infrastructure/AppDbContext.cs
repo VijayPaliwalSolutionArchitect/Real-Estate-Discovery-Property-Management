@@ -54,6 +54,9 @@ public sealed class AppDbContext(
     public DbSet<ListingVersion> ListingVersions => Set<ListingVersion>();
     public DbSet<ListingStatusEvent> ListingStatusEvents => Set<ListingStatusEvent>();
     public DbSet<Lead> Leads => Set<Lead>();
+    public DbSet<VerificationTask> VerificationTasks => Set<VerificationTask>();
+    public DbSet<Plan> Plans => Set<Plan>();
+    public DbSet<Subscription> Subscriptions => Set<Subscription>();
     public DbSet<EventOutbox> OutboxEvents => Set<EventOutbox>();
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
@@ -61,12 +64,23 @@ public sealed class AppDbContext(
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        var isSqlite = Database.IsSqlite();
 
         modelBuilder.Entity<Property>(e =>
         {
             e.ToTable("property");
             e.HasKey(x => x.Id);
-            e.Property(x => x.GeoPoint).HasColumnType("geography(Point, 4326)");
+            if (isSqlite)
+            {
+                // Dev-only SQLite toggle: store Point as "lon,lat" string instead of PostGIS geography
+                e.Property(x => x.GeoPoint).HasConversion(
+                    p => $"{p.X},{p.Y}",
+                    s => ParseSqlitePoint(s));
+            }
+            else
+            {
+                e.Property(x => x.GeoPoint).HasColumnType("geography(Point, 4326)");
+            }
             e.HasQueryFilter("OrgIsolation", x => tenantContext.OrgId == null || x.OrgId == tenantContext.OrgId);
         });
 
@@ -124,6 +138,26 @@ public sealed class AppDbContext(
             e.HasQueryFilter("OrgIsolation", x => tenantContext.OrgId == null || x.OrgId == tenantContext.OrgId);
         });
 
+        modelBuilder.Entity<VerificationTask>(e =>
+        {
+            e.ToTable("verification_task");
+            e.HasKey(x => x.Id);
+            e.HasQueryFilter("OrgIsolation", x => tenantContext.OrgId == null || x.OrgId == tenantContext.OrgId);
+        });
+
+        modelBuilder.Entity<Plan>(e =>
+        {
+            e.ToTable("plan");
+            e.HasKey(x => x.Id);
+        });
+
+        modelBuilder.Entity<Subscription>(e =>
+        {
+            e.ToTable("subscription");
+            e.HasKey(x => x.Id);
+            e.HasQueryFilter("OrgIsolation", x => tenantContext.OrgId == null || x.OrgId == tenantContext.OrgId);
+        });
+
         modelBuilder.Entity<EventOutbox>(e =>
         {
             e.ToTable("event_outbox");
@@ -141,5 +175,15 @@ public sealed class AppDbContext(
             e.ToTable("audit_log");
             e.HasKey(x => x.Id);
         });
+    }
+
+    private static NetTopologySuite.Geometries.Point ParseSqlitePoint(string value)
+    {
+        var parts = value.Split(',');
+        if (parts.Length == 2 && double.TryParse(parts[0], out var x) && double.TryParse(parts[1], out var y))
+        {
+            return new NetTopologySuite.Geometries.Point(x, y) { SRID = 4326 };
+        }
+        return new NetTopologySuite.Geometries.Point(0, 0) { SRID = 4326 };
     }
 }
