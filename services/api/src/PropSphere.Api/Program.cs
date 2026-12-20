@@ -83,5 +83,6 @@ app.MapBillingEndpoints();
 app.MapAdminVerificationEndpoints();
 app.MapPmsEndpoints();
 app.MapTrustAndSocietyEndpoints();
+app.MapAuthEndpoints();
 
 app.Run();

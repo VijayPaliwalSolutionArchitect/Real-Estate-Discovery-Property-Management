@@ -65,6 +65,8 @@ public sealed class AppDbContext(
     public DbSet<TrustAccount> TrustAccounts => Set<TrustAccount>();
     public DbSet<Deposit> Deposits => Set<Deposit>();
     public DbSet<VisitorPass> VisitorPasses => Set<VisitorPass>();
+    public DbSet<AppUser> AppUsers => Set<AppUser>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<EventOutbox> OutboxEvents => Set<EventOutbox>();
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
@@ -220,6 +222,18 @@ public sealed class AppDbContext(
             e.ToTable("visitor_pass");
             e.HasKey(x => x.Id);
             e.HasQueryFilter("OrgIsolation", x => tenantContext.OrgId == null || x.OrgId == tenantContext.OrgId);
+        });
+
+        modelBuilder.Entity<AppUser>(e =>
+        {
+            e.ToTable("app_user");
+            e.HasKey(x => x.Id);
+        });
+
+        modelBuilder.Entity<RefreshToken>(e =>
+        {
+            e.ToTable("refresh_token");
+            e.HasKey(x => x.Id);
         });
 
         modelBuilder.Entity<EventOutbox>(e =>
