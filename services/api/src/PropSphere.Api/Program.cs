@@ -87,5 +87,6 @@ app.MapPmsEndpoints();
 app.MapTrustAndSocietyEndpoints();
 app.MapAuthEndpoints();
 app.MapWebhooksEndpoints();
+app.MapDealsAndScreeningEndpoints();
 
 app.Run();

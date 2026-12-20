@@ -68,6 +68,9 @@ public sealed class AppDbContext(
     public DbSet<AppUser> AppUsers => Set<AppUser>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<PaymentWebhookEvent> PaymentWebhookEvents => Set<PaymentWebhookEvent>();
+    public DbSet<Offer> Offers => Set<Offer>();
+    public DbSet<RentalApplication> RentalApplications => Set<RentalApplication>();
+    public DbSet<AdverseActionNotice> AdverseActionNotices => Set<AdverseActionNotice>();
     public DbSet<EventOutbox> OutboxEvents => Set<EventOutbox>();
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
@@ -242,6 +245,27 @@ public sealed class AppDbContext(
             e.ToTable("payment_webhook_event");
             e.HasKey(x => x.Id);
             e.HasIndex(x => new { x.Provider, x.ExternalEventId }).IsUnique();
+        });
+
+        modelBuilder.Entity<Offer>(e =>
+        {
+            e.ToTable("offer");
+            e.HasKey(x => x.Id);
+            e.HasQueryFilter("OrgIsolation", x => tenantContext.OrgId == null || x.OrgId == tenantContext.OrgId);
+        });
+
+        modelBuilder.Entity<RentalApplication>(e =>
+        {
+            e.ToTable("rental_application");
+            e.HasKey(x => x.Id);
+            e.HasQueryFilter("OrgIsolation", x => tenantContext.OrgId == null || x.OrgId == tenantContext.OrgId);
+        });
+
+        modelBuilder.Entity<AdverseActionNotice>(e =>
+        {
+            e.ToTable("adverse_action_notice");
+            e.HasKey(x => x.Id);
+            e.HasQueryFilter("OrgIsolation", x => tenantContext.OrgId == null || x.OrgId == tenantContext.OrgId);
         });
 
         modelBuilder.Entity<EventOutbox>(e =>
