@@ -143,7 +143,7 @@ public static class ListingsEndpoints
         MarketProfile market,
         CancellationToken ct)
     {
-        if (tenant.OrgId is null or { } && tenant.OrgId == Guid.Empty)
+        if (tenant.OrgId is null || tenant.OrgId == Guid.Empty)
         {
             return Results.Problem(title: "Organization context required", statusCode: StatusCodes.Status401Unauthorized);
         }

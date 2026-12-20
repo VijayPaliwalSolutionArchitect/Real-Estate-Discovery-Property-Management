@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PropSphere.Api/PropSphere.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PropSphere.Api.Tests/PropSphere.Api.Tests.csproj" />
+  </Folder>
+</Solution>
