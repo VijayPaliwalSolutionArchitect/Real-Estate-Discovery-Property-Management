@@ -2,6 +2,15 @@
 
 Implementation of `PSP-PRD-v2.0-MASTER` (`docs/real-estate-and-property-mgmt-app-main.md`).
 
+## Documentation Suite
+
+- [Architecture Overview](docs/ARCHITECTURE.md)
+- [Repository Structure & Implemented Features](docs/STRUCTURE_AND_FEATURES.md)
+- [How to Run on Windows 11 & VS Code](docs/HOW_TO_RUN_WIN11_VSCODE.md)
+- [Changing DB from SQLite to PostgreSQL](docs/CHANGING_DB_TO_POSTGRESQL.md)
+- [Deploy to a Linux VPS](docs/DEPLOY_VPS.md)
+- [Final As-Built PRD](docs/FINAL_IMPLEMENTED_PRD.md)
+
 ## Architecture Overview (§8)
 
 - **Web & BFF (`apps/web`)**: Next.js 16 App Router (React 19, TypeScript, Tailwind CSS) acting as a Backend-for-Frontend with HMAC-SHA256 signed `HttpOnly; SameSite=Lax` session cookies, mandatory MFA gating for privileged roles, and WCAG 2.2 AA contrast-checked tokens.
