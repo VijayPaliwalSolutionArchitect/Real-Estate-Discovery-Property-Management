@@ -57,6 +57,11 @@ public sealed class AppDbContext(
     public DbSet<VerificationTask> VerificationTasks => Set<VerificationTask>();
     public DbSet<Plan> Plans => Set<Plan>();
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
+    public DbSet<Lease> Leases => Set<Lease>();
+    public DbSet<Invoice> Invoices => Set<Invoice>();
+    public DbSet<LedgerEntry> LedgerEntries => Set<LedgerEntry>();
+    public DbSet<Vendor> Vendors => Set<Vendor>();
+    public DbSet<MaintenanceTicket> MaintenanceTickets => Set<MaintenanceTicket>();
     public DbSet<EventOutbox> OutboxEvents => Set<EventOutbox>();
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
@@ -154,6 +159,41 @@ public sealed class AppDbContext(
         modelBuilder.Entity<Subscription>(e =>
         {
             e.ToTable("subscription");
+            e.HasKey(x => x.Id);
+            e.HasQueryFilter("OrgIsolation", x => tenantContext.OrgId == null || x.OrgId == tenantContext.OrgId);
+        });
+
+        modelBuilder.Entity<Lease>(e =>
+        {
+            e.ToTable("lease");
+            e.HasKey(x => x.Id);
+            e.HasQueryFilter("OrgIsolation", x => tenantContext.OrgId == null || x.OrgId == tenantContext.OrgId);
+        });
+
+        modelBuilder.Entity<Invoice>(e =>
+        {
+            e.ToTable("invoice");
+            e.HasKey(x => x.Id);
+            e.HasQueryFilter("OrgIsolation", x => tenantContext.OrgId == null || x.OrgId == tenantContext.OrgId);
+        });
+
+        modelBuilder.Entity<LedgerEntry>(e =>
+        {
+            e.ToTable("ledger_entry");
+            e.HasKey(x => x.Id);
+            e.HasQueryFilter("OrgIsolation", x => tenantContext.OrgId == null || x.OrgId == tenantContext.OrgId);
+        });
+
+        modelBuilder.Entity<Vendor>(e =>
+        {
+            e.ToTable("vendor");
+            e.HasKey(x => x.Id);
+            e.HasQueryFilter("OrgIsolation", x => tenantContext.OrgId == null || x.OrgId == tenantContext.OrgId);
+        });
+
+        modelBuilder.Entity<MaintenanceTicket>(e =>
+        {
+            e.ToTable("maintenance_ticket");
             e.HasKey(x => x.Id);
             e.HasQueryFilter("OrgIsolation", x => tenantContext.OrgId == null || x.OrgId == tenantContext.OrgId);
         });

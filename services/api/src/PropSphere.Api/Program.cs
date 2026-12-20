@@ -81,5 +81,6 @@ app.MapLeadsAndTrustEndpoints();
 app.MapMediaEndpoints();
 app.MapBillingEndpoints();
 app.MapAdminVerificationEndpoints();
+app.MapPmsEndpoints();
 
 app.Run();
