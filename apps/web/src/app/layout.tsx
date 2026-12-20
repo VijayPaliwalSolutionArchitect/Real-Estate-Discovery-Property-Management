@@ -1,0 +1,55 @@
+import type { Metadata } from "next";
+import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Navbar } from "@/components/Navbar";
+import "./globals.css";
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: "PropSphere AI — Trust-First Real Estate Discovery & Property Management",
+  description:
+    "Verified property marketplace and property management operating system. Evidence-backed listings, transparent carpet area, and fair-housing compliance.",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html
+      lang="en"
+      className={`${plusJakarta.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="flex-1">{children}</main>
+        <footer className="border-t border-[var(--border-subtle)] bg-[var(--surface-raised)] py-8 text-sm text-[var(--text-muted)]">
+          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+            <p>
+              PropSphere AI — Equal Housing &amp; Anti-Discrimination Policy (TRUST-05):
+              Protected attributes are never filterable or rankable.
+            </p>
+            <p className="text-xs">Phase 1 · Market Profile: India (RERA / DPDP)</p>
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+/**
+ * PropSphere AI Design System Tokens (§7.1, UX-01..04)
+ * Contrast-checked:
+ *   text/primary >= 15:1, text/muted >= 4.5:1
+ *   surface/glass is ONLY used over solid scrim (>=70% opacity), never directly over photos/gradients.
+ */
+:root {
+  --surface-base: #F7F8FA;
+  --surface-raised: #FFFFFF;
+  --surface-glass: rgba(255, 255, 255, 0.72);
+  --surface-scrim: rgba(247, 248, 250, 0.85);
+  --brand-primary: #1D4ED8;
+  --accent-teal: #0E9384;
+  --state-success: #177245;
+  --state-warn: #8A5A12;
+  --state-danger: #B42318;
+  --text-primary: #0B1220;
+  --text-muted: #5A6675;
+  --border-subtle: #E2E8F0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface-base: #0B1220;
+    --surface-raised: #121A2A;
+    --surface-glass: rgba(18, 26, 42, 0.78);
+    --surface-scrim: rgba(11, 18, 32, 0.85);
+    --brand-primary: #7AA2FF;
+    --accent-teal: #2ED3B7;
+    --state-success: #4ADE80;
+    --state-warn: #F5A524;
+    --state-danger: #FF6B6B;
+    --text-primary: #F5F8FC;
+    --text-muted: #9CABC0;
+    --border-subtle: #1E293B;
+  }
+}
+
+body {
+  background-color: var(--surface-base);
+  color: var(--text-primary);
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* WCAG 2.4.11 Focus not obscured */
+:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+/* UX-04: Respect reduced motion on all animations */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "infra:up",
+      "type": "shell",
+      "command": "docker compose -f infra/docker-compose.yml up -d",
+      "problemMatcher": []
+    },
+    {
+      "label": "web:dev",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}/apps/web" },
+      "command": "npm run dev",
+      "problemMatcher": []
+    },
+    {
+      "label": "web:build",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}/apps/web" },
+      "command": "npm run build",
+      "problemMatcher": []
+    },
+    {
+      "label": "api:build",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}/services/api" },
+      "command": "dotnet build",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "api:test",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}/services/api" },
+      "command": "dotnet test",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "ai:test",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}/services/ai-sidecar" },
+      "command": "pytest",
+      "problemMatcher": []
+    }
+  ]
+}
