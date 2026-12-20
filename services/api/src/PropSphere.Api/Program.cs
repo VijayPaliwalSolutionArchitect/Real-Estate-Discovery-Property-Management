@@ -88,5 +88,6 @@ app.MapTrustAndSocietyEndpoints();
 app.MapAuthEndpoints();
 app.MapWebhooksEndpoints();
 app.MapDealsAndScreeningEndpoints();
+app.MapOwnerDocsAndTaxEndpoints();
 
 app.Run();

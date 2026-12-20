@@ -71,6 +71,9 @@ public sealed class AppDbContext(
     public DbSet<Offer> Offers => Set<Offer>();
     public DbSet<RentalApplication> RentalApplications => Set<RentalApplication>();
     public DbSet<AdverseActionNotice> AdverseActionNotices => Set<AdverseActionNotice>();
+    public DbSet<Inspection> Inspections => Set<Inspection>();
+    public DbSet<Payout> Payouts => Set<Payout>();
+    public DbSet<DsarRequest> DsarRequests => Set<DsarRequest>();
     public DbSet<EventOutbox> OutboxEvents => Set<EventOutbox>();
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
@@ -264,6 +267,27 @@ public sealed class AppDbContext(
         modelBuilder.Entity<AdverseActionNotice>(e =>
         {
             e.ToTable("adverse_action_notice");
+            e.HasKey(x => x.Id);
+            e.HasQueryFilter("OrgIsolation", x => tenantContext.OrgId == null || x.OrgId == tenantContext.OrgId);
+        });
+
+        modelBuilder.Entity<Inspection>(e =>
+        {
+            e.ToTable("inspection");
+            e.HasKey(x => x.Id);
+            e.HasQueryFilter("OrgIsolation", x => tenantContext.OrgId == null || x.OrgId == tenantContext.OrgId);
+        });
+
+        modelBuilder.Entity<Payout>(e =>
+        {
+            e.ToTable("payout");
+            e.HasKey(x => x.Id);
+            e.HasQueryFilter("OrgIsolation", x => tenantContext.OrgId == null || x.OrgId == tenantContext.OrgId);
+        });
+
+        modelBuilder.Entity<DsarRequest>(e =>
+        {
+            e.ToTable("dsar_request");
             e.HasKey(x => x.Id);
             e.HasQueryFilter("OrgIsolation", x => tenantContext.OrgId == null || x.OrgId == tenantContext.OrgId);
         });
