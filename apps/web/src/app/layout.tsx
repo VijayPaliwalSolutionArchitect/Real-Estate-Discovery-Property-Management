@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Navbar } from "@/components/Navbar";
+import { CopilotDrawer } from "@/components/CopilotDrawer";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -40,6 +41,7 @@ export default function RootLayout({
       <body className="min-h-screen flex flex-col">
         <Navbar />
         <main className="flex-1">{children}</main>
+        <CopilotDrawer />
         <footer className="border-t border-[var(--border-subtle)] bg-[var(--surface-raised)] py-8 text-sm text-[var(--text-muted)]">
           <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
             <p>

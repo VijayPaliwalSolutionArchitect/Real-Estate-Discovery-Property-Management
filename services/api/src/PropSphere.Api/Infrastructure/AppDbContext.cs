@@ -62,6 +62,9 @@ public sealed class AppDbContext(
     public DbSet<LedgerEntry> LedgerEntries => Set<LedgerEntry>();
     public DbSet<Vendor> Vendors => Set<Vendor>();
     public DbSet<MaintenanceTicket> MaintenanceTickets => Set<MaintenanceTicket>();
+    public DbSet<TrustAccount> TrustAccounts => Set<TrustAccount>();
+    public DbSet<Deposit> Deposits => Set<Deposit>();
+    public DbSet<VisitorPass> VisitorPasses => Set<VisitorPass>();
     public DbSet<EventOutbox> OutboxEvents => Set<EventOutbox>();
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
@@ -194,6 +197,27 @@ public sealed class AppDbContext(
         modelBuilder.Entity<MaintenanceTicket>(e =>
         {
             e.ToTable("maintenance_ticket");
+            e.HasKey(x => x.Id);
+            e.HasQueryFilter("OrgIsolation", x => tenantContext.OrgId == null || x.OrgId == tenantContext.OrgId);
+        });
+
+        modelBuilder.Entity<TrustAccount>(e =>
+        {
+            e.ToTable("trust_account");
+            e.HasKey(x => x.Id);
+            e.HasQueryFilter("OrgIsolation", x => tenantContext.OrgId == null || x.OrgId == tenantContext.OrgId);
+        });
+
+        modelBuilder.Entity<Deposit>(e =>
+        {
+            e.ToTable("deposit");
+            e.HasKey(x => x.Id);
+            e.HasQueryFilter("OrgIsolation", x => tenantContext.OrgId == null || x.OrgId == tenantContext.OrgId);
+        });
+
+        modelBuilder.Entity<VisitorPass>(e =>
+        {
+            e.ToTable("visitor_pass");
             e.HasKey(x => x.Id);
             e.HasQueryFilter("OrgIsolation", x => tenantContext.OrgId == null || x.OrgId == tenantContext.OrgId);
         });

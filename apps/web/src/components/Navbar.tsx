@@ -41,6 +41,12 @@ export function Navbar() {
             PMS
           </Link>
           <Link
+            href="/society"
+            className="hidden rounded-[6px] px-2.5 py-1.5 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] lg:inline-block"
+          >
+            Society
+          </Link>
+          <Link
             href="/admin/verification"
             className="hidden items-center gap-1.5 rounded-[6px] px-2.5 py-1.5 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] md:inline-flex"
           >
