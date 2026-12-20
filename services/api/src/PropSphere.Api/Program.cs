@@ -15,6 +15,8 @@ builder.Services.AddSingleton(MarketProfile.IndiaDefault);
 // Per-request tenant context & RLS interceptor (§8.4, PLT-05)
 builder.Services.AddScoped<TenantContext>();
 builder.Services.AddScoped<RlsSessionInterceptor>();
+builder.Services.AddSingleton<ISearchIndexSyncer, OpenSearchIndexSyncer>();
+builder.Services.AddHostedService<OutboxAndExpiryWorker>();
 
 // DatabaseProvider toggle: "Postgres" (default/production) or "Sqlite" (local dev without Docker/Postgres)
 var dbProvider = builder.Configuration["DatabaseProvider"]
