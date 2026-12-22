@@ -12,6 +12,7 @@ Implementation of `PSP-PRD-v2.0-MASTER` (`docs/real-estate-and-property-mgmt-app
 - [Changing DB from SQLite to PostgreSQL](docs/CHANGING_DB_TO_POSTGRESQL.md)
 - [Deploy to a Linux VPS](docs/DEPLOY_VPS.md)
 - [Final As-Built PRD](docs/FINAL_IMPLEMENTED_PRD.md)
+- [90-Day Global Expansion & Sales Plan](docs/90_DAY_EXPANSION_AND_SALES_PLAN.md)
 - [Contributing Guide](CONTRIBUTING.md) · [Security Policy](SECURITY.md)
 
 ## Architecture Overview (§8)
