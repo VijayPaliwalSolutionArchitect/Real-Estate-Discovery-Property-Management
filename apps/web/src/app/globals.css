@@ -19,6 +19,14 @@
   --text-primary: #0B1220;
   --text-muted: #5A6675;
   --border-subtle: #E2E8F0;
+  --badge-verified-bg: #E6F4EE;
+  --badge-verified-fg: #14633C;
+  --badge-warn-bg: #FEF3C7;
+  --badge-warn-fg: #854D0E;
+  --badge-danger-bg: #FEE4E2;
+  --badge-danger-fg: #B42318;
+  --badge-brand-bg: #DBEAFE;
+  --badge-brand-fg: #1E40AF;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -35,6 +43,14 @@
     --text-primary: #F5F8FC;
     --text-muted: #9CABC0;
     --border-subtle: #1E293B;
+    --badge-verified-bg: rgba(23, 114, 69, 0.22);
+    --badge-verified-fg: #6EE7B7;
+    --badge-warn-bg: rgba(138, 90, 18, 0.24);
+    --badge-warn-fg: #FCD34D;
+    --badge-danger-bg: rgba(180, 35, 24, 0.24);
+    --badge-danger-fg: #FCA5A5;
+    --badge-brand-bg: rgba(29, 78, 216, 0.24);
+    --badge-brand-fg: #93C5FD;
   }
 }
 
@@ -58,6 +74,24 @@ body {
 :focus-visible {
   outline: 2px solid var(--brand-primary);
   outline-offset: 2px;
+}
+
+@keyframes panelEnter {
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.animate-panel-enter {
+  animation: panelEnter 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.card-interactive {
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms ease;
+}
+
+.card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--brand-primary) 42%, var(--border-subtle));
 }
 
 /* UX-04: Respect reduced motion on all animations */

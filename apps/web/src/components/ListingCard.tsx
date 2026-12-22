@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ShieldCheck, Layers, Sparkles, MapPin } from "lucide-react";
+import { ShieldCheck, Layers, Sparkles, MapPin, ArrowUpRight } from "lucide-react";
+import { Badge } from "@/components/ui/Badge";
 import { formatAreaBasisLabel, formatListingPrice, type ListingSummary } from "@/lib/domain";
 
 interface ListingCardProps {
@@ -18,43 +19,43 @@ export function ListingCard({ listing }: ListingCardProps) {
   const formattedPrice = formatListingPrice(listing.priceAmount, listing.currencyCode, listing.priceBasis);
 
   return (
-    <article className="group flex flex-col justify-between rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-5 transition-shadow hover:shadow-md">
+    <article className="card-interactive group flex flex-col justify-between rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-5">
       <div>
-        {/* Top metadata row: badges always use icon + text */}
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span className="rounded-[6px] bg-[var(--surface-base)] px-2 py-0.5 text-xs font-semibold text-[var(--text-primary)]">
+          <Badge variant="neutral" className="text-[var(--text-primary)]">
             {listing.intent === "LEASE_COMMERCIAL" ? "Commercial" : listing.intent}
-          </span>
+          </Badge>
 
           {listing.isVerified ? (
-            <span className="inline-flex items-center gap-1 rounded-[6px] bg-[#E6F4EE] px-2 py-0.5 text-xs font-semibold text-[#177245]">
+            <Badge variant="verified">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               {listing.verificationLevel === "SITE_VERIFIED" ? "Site Verified" : "Verified"}
-            </span>
+            </Badge>
           ) : (
-            <span className="rounded-[6px] bg-[var(--surface-base)] px-2 py-0.5 text-xs font-medium text-[var(--text-muted)]">
-              Unverified
-            </span>
+            <Badge variant="neutral">Unverified</Badge>
           )}
 
-          {listing.isPromoted && (
-            <span className="rounded-[6px] border border-[var(--border-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--text-muted)]">
-              Promoted
-            </span>
-          )}
+          {listing.isPromoted && <Badge variant="neutral">Promoted</Badge>}
 
           {listing.isAiStagedMedia && (
-            <span className="inline-flex items-center gap-1 rounded-[6px] bg-[#FEF3C7] px-2 py-0.5 text-xs font-medium text-[#8A5A12]">
+            <Badge variant="warn">
               <Sparkles className="h-3 w-3" aria-hidden="true" />
               AI-Staged Photo
-            </span>
+            </Badge>
           )}
         </div>
 
-        <Link href={`/listings/${listing.id}`} className="block">
-          <h3 className="font-display text-base font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--brand-primary)]">
+        <Link
+          href={`/listings/${listing.id}`}
+          className="inline-flex items-start justify-between gap-2 rounded-[6px]"
+        >
+          <h3 className="font-display text-base font-semibold leading-snug text-[var(--text-primary)] transition-colors group-hover:text-[var(--brand-primary)]">
             {listing.title}
           </h3>
+          <ArrowUpRight
+            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--brand-primary)]"
+            aria-hidden="true"
+          />
         </Link>
 
         <p className="mt-1.5 flex items-center gap-1 text-sm text-[var(--text-muted)]">
