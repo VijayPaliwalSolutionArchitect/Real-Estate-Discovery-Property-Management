@@ -58,10 +58,45 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   if (!body) {
-    return NextResponse.json({ title: "Invalid JSON payload" }, { status: 400 });
+    return NextResponse.json({ title: "Invalid JSON payload", detail: "Request body must be valid JSON." }, { status: 400 });
   }
 
-  const fairHousing = evaluateFairHousingCopy(body.title ?? "", body.description ?? "");
+  const title = String(body.title ?? "").trim();
+  const description = String(body.description ?? "").trim();
+  const city = String(body.city ?? "Bengaluru").trim() || "Bengaluru";
+  const locality = String(body.locality ?? "Indiranagar").trim() || "Indiranagar";
+  const priceAmount = Number(body.priceAmount ?? 0);
+  const areaSqFt = Number(body.areaSqFt ?? 0);
+  const bedrooms = body.bedrooms !== undefined ? Number(body.bedrooms) : 2;
+  const intent = (body.intent ?? "RENT") as "SALE" | "RENT" | "LEASE_COMMERCIAL" | "PG";
+  const areaBasis = (body.areaBasis ?? "CARPET") as "CARPET" | "BUILT_UP" | "SUPER_BUILT_UP" | "PLOT";
+
+  const fieldErrors: Record<string, string> = {};
+  if (!title || title.length < 6) {
+    fieldErrors.title = "Enter a descriptive listing headline (at least 6 characters).";
+  }
+  if (!description || description.length < 15) {
+    fieldErrors.description = "Add property details (floor, facing, transit) — at least 15 characters.";
+  }
+  if (!Number.isFinite(priceAmount) || priceAmount <= 0) {
+    fieldErrors.price = "Enter a valid positive price amount.";
+  }
+  if (!Number.isFinite(areaSqFt) || areaSqFt <= 0) {
+    fieldErrors.areaSqFt = "Enter a valid positive area in sq.ft.";
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
+    return NextResponse.json(
+      {
+        title: "Missing or invalid fields",
+        detail: "Please complete the highlighted fields before submitting.",
+        fieldErrors,
+      },
+      { status: 422 }
+    );
+  }
+
+  const fairHousing = evaluateFairHousingCopy(title, description);
   if (!fairHousing.allowed) {
     return NextResponse.json(
       {
@@ -73,11 +108,56 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const now = new Date();
+  const id = `lst-${Date.now()}`;
+  const priceBasis: "TOTAL" | "PER_MONTH" | "PER_SQFT" | "PER_BED" =
+    intent === "SALE" ? "TOTAL" : intent === "LEASE_COMMERCIAL" ? "PER_SQFT" : intent === "PG" ? "PER_BED" : "PER_MONTH";
+
+  const newListing = {
+    id,
+    propertyId: `prop-${Date.now()}`,
+    title,
+    description,
+    intent,
+    unitKind: intent === "LEASE_COMMERCIAL" ? "OFFICE" : "APARTMENT",
+    highlights: ["Pending Audit", `${areaSqFt} sq.ft ${areaBasis}`, locality],
+    accentHue: "from-sky-600 to-cyan-500",
+    imageUrl: "/images/properties/prop-01.jpg",
+    priceAmount,
+    currencyCode: "INR",
+    priceBasis,
+    areaSqFt,
+    areaBasis,
+    bedrooms,
+    bathrooms: Math.max(1, bedrooms),
+    locality,
+    city,
+    country: "India",
+    latitude: 12.9784,
+    longitude: 77.6408,
+    isVerified: false,
+    verificationLevel: "NONE" as const,
+    verificationEvidence: "Submitted via Post Property Wizard — awaiting Site Ops audit.",
+    isPromoted: false,
+    isAiStagedMedia: false,
+    duplicateAgentCount: 1,
+    lastConfirmedAt: now.toISOString(),
+    expiresAt: new Date(now.getTime() + 30 * 86400_000).toISOString(),
+    chargesBreakdown: {
+      baseLabel: intent === "SALE" ? "Base Consideration" : "Monthly Rent",
+      baseAmount: priceAmount,
+      brokerageTerms: "Zero-brokerage owner submission",
+    },
+  };
+
+  getAdminStore().listings.unshift(newListing);
+
   return NextResponse.json(
     {
-      id: `lst-${Date.now()}`,
+      id,
       status: "PENDING_VERIFICATION",
-      message: "Listing queued for verification ops review.",
+      message: "Listing queued for verification ops review and added to catalog.",
+      listing: newListing,
     },
     { status: 201 }
   );
