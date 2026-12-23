@@ -38,6 +38,16 @@ export default async function ListingDetailPage({ params }: PdpProps) {
         {/* Main Column */}
         <div className="space-y-6 lg:col-span-8">
           <div className="rounded-[16px] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6">
+            {listing.imageUrl && (
+              <div className="mb-5 overflow-hidden rounded-[12px] border border-[var(--border-subtle)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={listing.imageUrl}
+                  alt={`${listing.title} in ${listing.locality}, ${listing.city}`}
+                  className="h-64 w-full object-cover sm:h-80"
+                />
+              </div>
+            )}
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-[6px] bg-[var(--surface-base)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)]">
                 {listing.intent}

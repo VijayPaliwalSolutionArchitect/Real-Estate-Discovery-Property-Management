@@ -22,31 +22,40 @@ export function ListingCard({ listing, featured = false }: ListingCardProps) {
   return (
     <SpotlightCard className={featured ? "sm:col-span-2" : undefined}>
       <article className="flex h-full flex-col justify-between">
-        {/* Crisp Architectural Visual Banner (no text directly over raw photo/gradient — solid scrim pills) */}
-        <div className={`relative h-32 w-full bg-gradient-to-br ${gradient} p-4`}>
-          <div className="flex items-start justify-between gap-2">
-            <span className="rounded-[6px] bg-white/90 px-2.5 py-1 text-xs font-bold text-[#0B1220] shadow-xs">
+        {/* Property Photo Header with Solid Scrim Pills (UX-02 compliant) */}
+        <div className={`relative h-44 w-full overflow-hidden bg-gradient-to-br ${gradient}`}>
+          {listing.imageUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={listing.imageUrl}
+              alt={`${listing.title} in ${listing.locality}, ${listing.city}`}
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            />
+          )}
+          <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3.5">
+            <span className="rounded-[6px] bg-white/95 px-2.5 py-1 text-xs font-bold text-[#0B1220] shadow-sm">
               {listing.intent === "LEASE_COMMERCIAL" ? "Commercial" : listing.intent}
             </span>
             {listing.isVerified ? (
-              <span className="inline-flex items-center gap-1 rounded-[6px] bg-white/95 px-2.5 py-1 text-xs font-bold text-[#177245] shadow-xs">
+              <span className="inline-flex items-center gap-1 rounded-[6px] bg-white/95 px-2.5 py-1 text-xs font-bold text-[#177245] shadow-sm">
                 <ShieldCheck className="size-3.5" aria-hidden="true" />
                 {listing.verificationLevel === "SITE_VERIFIED" ? "Site Verified" : "Verified"}
               </span>
             ) : (
-              <span className="rounded-[6px] bg-white/90 px-2.5 py-1 text-xs font-semibold text-[#5A6675]">
+              <span className="rounded-[6px] bg-white/95 px-2.5 py-1 text-xs font-semibold text-[#5A6675] shadow-sm">
                 Queued
               </span>
             )}
           </div>
 
-          <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#0B1220]/80 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-xs">
+          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between p-3.5">
+            <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#0B1220]/85 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-xs">
               <Building2 className="size-3.5" aria-hidden="true" />
               {listing.unitKind ?? "RESIDENCE"} · {listing.country ?? "India"}
             </span>
             {listing.isAiStagedMedia && (
-              <span className="inline-flex items-center gap-1 rounded-[6px] bg-[#FEF3C7] px-2 py-0.5 text-[11px] font-semibold text-[#8A5A12]">
+              <span className="inline-flex items-center gap-1 rounded-[6px] bg-[#FEF3C7] px-2 py-0.5 text-[11px] font-semibold text-[#8A5A12] shadow-sm">
                 <Sparkles className="size-3" aria-hidden="true" />
                 AI-Staged
               </span>

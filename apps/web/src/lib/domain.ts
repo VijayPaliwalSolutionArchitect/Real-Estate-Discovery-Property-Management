@@ -16,6 +16,7 @@ export interface ListingSummary {
   unitKind?: string;
   highlights?: string[];
   accentHue?: string;
+  imageUrl?: string;
   priceAmount: number;
   currencyCode: string;
   priceBasis: "TOTAL" | "PER_MONTH" | "PER_SQFT" | "PER_BED";
