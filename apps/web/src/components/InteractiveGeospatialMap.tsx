@@ -1,0 +1,132 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import { formatListingPrice, type ListingSummary } from "@/lib/domain";
+
+interface InteractiveGeospatialMapProps {
+  listings: ListingSummary[];
+  activeId: string | null;
+  onSelect: (id: string) => void;
+}
+
+/**
+ * Real interactive Leaflet geospatial map (SRID 4326) with CartoDB Dark/Light tiles,
+ * clickable price-pill markers, zoom/pan, and automatic bounds fitting.
+ */
+export default function InteractiveGeospatialMap({
+  listings,
+  activeId,
+  onSelect,
+}: InteractiveGeospatialMapProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const markersLayerRef = useRef<L.LayerGroup | null>(null);
+  const tileLayerRef = useRef<L.TileLayer | null>(null);
+
+  // Initialize Leaflet map once
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+
+    const map = L.map(containerRef.current, {
+      center: [20.5937, 78.9629],
+      zoom: 3,
+      zoomControl: true,
+      attributionControl: false,
+    });
+
+    const isDark = !document.documentElement.classList.contains("light");
+    const tileUrl = isDark
+      ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+      : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+
+    const tileLayer = L.tileLayer(tileUrl, {
+      subdomains: "abcd",
+      maxZoom: 19,
+    }).addTo(map);
+
+    const markersLayer = L.layerGroup().addTo(map);
+
+    mapRef.current = map;
+    tileLayerRef.current = tileLayer;
+    markersLayerRef.current = markersLayer;
+
+    // Watch theme class changes on <html> to swap Dark Matter <-> Voyager tiles
+    const observer = new MutationObserver(() => {
+      const nowDark = !document.documentElement.classList.contains("light");
+      const nextUrl = nowDark
+        ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+        : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+      tileLayer.setUrl(nextUrl);
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+
+    return () => {
+      observer.disconnect();
+      map.remove();
+      mapRef.current = null;
+      markersLayerRef.current = null;
+      tileLayerRef.current = null;
+    };
+  }, []);
+
+  // Update markers and fit bounds when listings or activeId change
+  useEffect(() => {
+    const map = mapRef.current;
+    const layer = markersLayerRef.current;
+    if (!map || !layer) return;
+
+    layer.clearLayers();
+    if (listings.length === 0) return;
+
+    const bounds = L.latLngBounds([]);
+
+    listings.forEach((item) => {
+      if (!Number.isFinite(item.latitude) || !Number.isFinite(item.longitude)) return;
+      const isActive = item.id === activeId;
+      const priceText = formatListingPrice(item.priceAmount, item.currencyCode, item.priceBasis);
+
+      const icon = L.divIcon({
+        className: "propsphere-map-pin",
+        html: `<div style="
+          transform: translate(-50%, -50%) scale(${isActive ? 1.12 : 1});
+          padding: 3px 9px;
+          border-radius: 9999px;
+          font-size: 11px;
+          font-weight: 700;
+          white-space: nowrap;
+          cursor: pointer;
+          transition: transform 0.15s ease;
+          border: 1px solid ${isActive ? "rgba(255,255,255,0.85)" : "rgba(56,189,248,0.45)"};
+          background: ${isActive ? "#0284c7" : "rgba(15, 23, 42, 0.9)"};
+          color: #ffffff;
+          box-shadow: ${isActive ? "0 0 18px rgba(14,165,233,0.75)" : "0 4px 12px rgba(0,0,0,0.45)"};
+        ">${priceText}</div>`,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0],
+      });
+
+      const marker = L.marker([item.latitude, item.longitude], {
+        icon,
+        zIndexOffset: isActive ? 500 : 100,
+      });
+
+      marker.on("click", () => onSelect(item.id));
+      marker.addTo(layer);
+      bounds.extend([item.latitude, item.longitude]);
+    });
+
+    if (bounds.isValid()) {
+      map.fitBounds(bounds, { padding: [32, 32], maxZoom: 12 });
+    }
+  }, [listings, activeId, onSelect]);
+
+  return (
+    <div
+      ref={containerRef}
+      className="h-72 w-full overflow-hidden rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-base)]"
+      aria-label="Interactive Geospatial Map"
+    />
+  );
+}

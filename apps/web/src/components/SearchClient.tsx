@@ -2,10 +2,23 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { LayoutGrid, List, Map as MapIcon, MapPin, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
-import { formatListingPrice, type ListingSummary } from "@/lib/domain";
+import { type ListingSummary } from "@/lib/domain";
 import { ListingCard } from "@/components/ListingCard";
+
+const InteractiveGeospatialMap = dynamic(
+  () => import("@/components/InteractiveGeospatialMap"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-72 w-full items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-base)] text-xs text-[var(--text-muted)]">
+        Loading interactive SRID 4326 map...
+      </div>
+    ),
+  }
+);
 
 /**
  * Interactive Split-Map + Grid/List View Switcher (MKT-02, GEO-02, §7.4).
@@ -17,14 +30,6 @@ export function SearchClient({ results }: { results: ListingSummary[] }) {
   const [activeId, setActiveId] = useState<string>(results[0]?.id ?? "");
 
   const activeListing = results.find((r) => r.id === activeId) ?? results[0];
-
-  // Normalize lat/lon into 0..100 SVG coordinates for interactive pin clustering
-  const lats = results.map((r) => r.latitude);
-  const lons = results.map((r) => r.longitude);
-  const minLat = Math.min(...lats, 12);
-  const maxLat = Math.max(...lats, 52);
-  const minLon = Math.min(...lons, -98);
-  const maxLon = Math.max(...lons, 78);
 
   return (
     <div>
@@ -103,38 +108,12 @@ export function SearchClient({ results }: { results: ListingSummary[] }) {
                 </span>
               </div>
 
-              {/* Interactive SVG Coordinate Canvas */}
-              <div className="relative h-64 w-full overflow-hidden rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-base)]">
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 opacity-30"
-                  style={{
-                    backgroundImage:
-                      "radial-gradient(var(--border-subtle) 1px, transparent 1px)",
-                    backgroundSize: "20px 20px",
-                  }}
-                />
-                {results.map((item) => {
-                  const x = 10 + ((item.longitude - minLon) / Math.max(1, maxLon - minLon)) * 80;
-                  const y = 85 - ((item.latitude - minLat) / Math.max(1, maxLat - minLat)) * 70;
-                  const isActive = item.id === activeId;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setActiveId(item.id)}
-                      style={{ left: `${x}%`, top: `${y}%` }}
-                      className={`absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-[999px] px-2 py-0.5 font-mono-tabular text-[11px] font-bold shadow-sm transition-transform ${
-                        isActive
-                          ? "z-20 scale-110 bg-[var(--brand-primary)] text-white"
-                          : "z-10 border border-[var(--border-subtle)] bg-[var(--surface-raised)] text-[var(--text-primary)] hover:scale-105"
-                      }`}
-                    >
-                      {formatListingPrice(item.priceAmount, item.currencyCode, item.priceBasis)}
-                    </button>
-                  );
-                })}
-              </div>
+              {/* Real Interactive Leaflet Map (SRID 4326) */}
+              <InteractiveGeospatialMap
+                listings={results}
+                activeId={activeId}
+                onSelect={setActiveId}
+              />
 
               {/* Active Pin Preview */}
               {activeListing && (
