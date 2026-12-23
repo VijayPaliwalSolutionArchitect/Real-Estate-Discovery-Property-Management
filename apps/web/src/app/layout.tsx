@@ -47,7 +47,7 @@ export default function RootLayout({
       data-theme="dark"
       className={`dark ${plusJakarta.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen flex flex-col">
+      <body className="min-h-screen flex flex-col overflow-x-clip">
         <AuthProvider>
           <ThemeProvider>
             <SavedProvider>

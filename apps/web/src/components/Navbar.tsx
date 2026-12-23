@@ -59,13 +59,13 @@ export function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--surface-raised)]">
-      <div ref={navRef} className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 overflow-x-clip border-b border-[var(--border-subtle)] bg-[var(--surface-raised)]">
+      <div ref={navRef} className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
         {/* Left: Brand + Compact 3-Item Nav */}
-        <div className="flex items-center gap-6">
+        <div className="flex min-w-0 items-center gap-4 lg:gap-6">
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-2.5 font-display text-lg font-bold tracking-tight text-[var(--text-primary)]"
+            className="flex shrink-0 items-center gap-2 font-display text-base font-bold tracking-tight text-[var(--text-primary)] sm:gap-2.5 sm:text-lg"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -156,11 +156,11 @@ export function Navbar() {
         </div>
 
         {/* Right: Compact Utility Cluster */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <Link
             href="/saved"
             aria-label={`Saved wishlist (${savedIds.length})`}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-base)] px-2.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--brand-primary)]"
+            className="hidden h-9 items-center gap-1.5 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-base)] px-2.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--brand-primary)] sm:inline-flex"
           >
             <Heart className="size-3.5 text-rose-500" aria-hidden="true" />
             <span className="font-mono-tabular">{savedIds.length}</span>
@@ -293,6 +293,7 @@ export function Navbar() {
             <Link href="/tenant" onClick={() => setMobileOpen(false)} className="rounded-[8px] bg-[var(--surface-base)] px-3 py-2">Tenant</Link>
             <Link href="/owner" onClick={() => setMobileOpen(false)} className="rounded-[8px] bg-[var(--surface-base)] px-3 py-2">{t("nav_owner")}</Link>
             <Link href="/society" onClick={() => setMobileOpen(false)} className="rounded-[8px] bg-[var(--surface-base)] px-3 py-2">{t("nav_society")}</Link>
+            <Link href="/saved" onClick={() => setMobileOpen(false)} className="rounded-[8px] bg-[var(--surface-base)] px-3 py-2">Saved ({savedIds.length})</Link>
             <Link href="/admin" onClick={() => setMobileOpen(false)} className="rounded-[8px] bg-[var(--surface-base)] px-3 py-2 text-[var(--brand-primary)]">{t("nav_admin")}</Link>
             {user ? (
               <button
