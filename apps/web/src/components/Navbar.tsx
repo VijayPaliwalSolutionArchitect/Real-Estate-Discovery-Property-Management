@@ -15,15 +15,18 @@ import {
   X,
   Sun,
   Moon,
+  Heart,
 } from "lucide-react";
 import { useLocale, type LocaleCode, type CurrencyCode } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
+import { useSaved } from "@/lib/saved-store";
 import type { BffSessionUser } from "@/lib/session-crypto";
 
 export function Navbar() {
   const router = useRouter();
   const { locale, setLocale, currency, setCurrency, t } = useLocale();
   const { theme, setTheme } = useTheme();
+  const { savedIds } = useSaved();
   const [user, setUser] = useState<BffSessionUser | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -80,6 +83,10 @@ export function Navbar() {
           </Link>
           <Link href="/society" className="rounded-[8px] px-2.5 py-1.5 text-sm font-medium text-[var(--text-muted)] hover:bg-[var(--surface-base)] hover:text-[var(--text-primary)]">
             {t("nav_society")}
+          </Link>
+          <Link href="/saved" className="inline-flex items-center gap-1 rounded-[8px] px-2.5 py-1.5 text-sm font-medium text-[var(--text-muted)] hover:bg-[var(--surface-base)] hover:text-[var(--text-primary)]">
+            <Heart className="size-3.5 text-rose-500" aria-hidden="true" />
+            <span className="font-mono-tabular text-xs">{savedIds.length}</span>
           </Link>
           <Link href="/admin" className="inline-flex items-center gap-1 rounded-[8px] px-2.5 py-1.5 text-sm font-medium text-[var(--brand-primary)] hover:bg-[var(--surface-base)]">
             <LayoutDashboard className="size-4" aria-hidden="true" />

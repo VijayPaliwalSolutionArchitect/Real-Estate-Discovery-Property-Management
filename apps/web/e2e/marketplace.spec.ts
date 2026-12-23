@@ -40,7 +40,7 @@ test.describe("PropSphere Marketplace E2E & Accessibility", () => {
   test("admin command center renders inventory, CMS studio, and email campaigns", async ({ page }) => {
     await page.goto("/admin");
     await expect(page.getByRole("heading", { name: /Admin Command Center/i })).toBeVisible();
-    await page.getByRole("button", { name: /CMS Studio/i }).click();
+    await page.getByRole("button", { name: /CMS & Flags/i }).click();
     await expect(page.getByLabel(/Global Announcement Banner/i)).toBeVisible();
     await page.getByRole("button", { name: /Email Campaigns/i }).click();
     await expect(page.getByRole("heading", { name: /Create & Send Email Campaign/i })).toBeVisible();

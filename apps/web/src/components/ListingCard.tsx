@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { ShieldCheck, Layers, Sparkles, MapPin, Building2, ArrowUpRight } from "lucide-react";
+import { ShieldCheck, Layers, Sparkles, MapPin, Building2, ArrowUpRight, Heart } from "lucide-react";
 import { formatAreaBasisLabel, formatListingPrice, type ListingSummary } from "@/lib/domain";
 import { Badge } from "@/components/ui/badge";
 import { SpotlightCard } from "@/components/motion/MotionPrimitives";
+import { useSaved } from "@/lib/saved-store";
 
 interface ListingCardProps {
   listing: ListingSummary;
@@ -16,6 +17,8 @@ interface ListingCardProps {
  * solid WCAG-AA surface behind all text, tabular numerals, and trust badges.
  */
 export function ListingCard({ listing, featured = false }: ListingCardProps) {
+  const { isSaved, toggleSaved } = useSaved();
+  const saved = isSaved(listing.id);
   const formattedPrice = formatListingPrice(listing.priceAmount, listing.currencyCode, listing.priceBasis);
   const gradient = listing.accentHue ?? "from-blue-600 to-teal-500";
 
@@ -37,16 +40,27 @@ export function ListingCard({ listing, featured = false }: ListingCardProps) {
             <span className="rounded-[6px] bg-white/95 px-2.5 py-1 text-xs font-bold text-[#0B1220] shadow-sm">
               {listing.intent === "LEASE_COMMERCIAL" ? "Commercial" : listing.intent}
             </span>
-            {listing.isVerified ? (
-              <span className="inline-flex items-center gap-1 rounded-[6px] bg-white/95 px-2.5 py-1 text-xs font-bold text-[#177245] shadow-sm">
-                <ShieldCheck className="size-3.5" aria-hidden="true" />
-                {listing.verificationLevel === "SITE_VERIFIED" ? "Site Verified" : "Verified"}
-              </span>
-            ) : (
-              <span className="rounded-[6px] bg-white/95 px-2.5 py-1 text-xs font-semibold text-[#5A6675] shadow-sm">
-                Queued
-              </span>
-            )}
+            <div className="flex items-center gap-1.5">
+              {listing.isVerified ? (
+                <span className="inline-flex items-center gap-1 rounded-[6px] bg-white/95 px-2.5 py-1 text-xs font-bold text-[#177245] shadow-sm">
+                  <ShieldCheck className="size-3.5" aria-hidden="true" />
+                  {listing.verificationLevel === "SITE_VERIFIED" ? "Site Verified" : "Verified"}
+                </span>
+              ) : (
+                <span className="rounded-[6px] bg-white/95 px-2.5 py-1 text-xs font-semibold text-[#5A6675] shadow-sm">
+                  Queued
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => toggleSaved(listing.id)}
+                aria-label={saved ? `Remove ${listing.title} from wishlist` : `Save ${listing.title} to wishlist`}
+                aria-pressed={saved}
+                className="inline-flex size-7 cursor-pointer items-center justify-center rounded-[6px] bg-white/95 text-[#0B1220] shadow-sm transition-transform hover:scale-105"
+              >
+                <Heart className={`size-3.5 ${saved ? "fill-rose-500 text-rose-500" : ""}`} aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
           <div className="absolute inset-x-0 bottom-0 flex items-center justify-between p-3.5">

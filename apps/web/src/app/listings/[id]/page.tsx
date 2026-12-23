@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ShieldCheck, Layers, Sparkles, ArrowLeft, PhoneCall, CalendarCheck } from "lucide-react";
+import { ShieldCheck, Layers, Sparkles, ArrowLeft, PhoneCall } from "lucide-react";
 import { formatAreaBasisLabel, formatListingPrice } from "@/lib/domain";
 import { SEED_LISTINGS } from "@/lib/seed-data";
+import { PdpPriceAndTourSection, VisitSchedulerWidget } from "@/components/PdpInteractiveExtras";
 
 interface PdpProps {
   params: Promise<{ id: string }>;
@@ -130,6 +131,9 @@ export default async function ListingDetailPage({ params }: PdpProps) {
             )}
           </div>
 
+          {/* Price History, Floor Plan & 360° Tour */}
+          <PdpPriceAndTourSection basePrice={listing.priceAmount} />
+
           {/* Verification Evidence Drawer (TRUST-01) */}
           <section className="rounded-[16px] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6">
             <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">
@@ -202,19 +206,13 @@ export default async function ListingDetailPage({ params }: PdpProps) {
 
               <button
                 type="submit"
-                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--brand-primary)] px-4 text-sm font-semibold text-white hover:opacity-95"
+                className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[var(--brand-primary)] px-4 text-sm font-semibold text-white hover:opacity-95"
               >
                 <PhoneCall className="h-4 w-4" aria-hidden="true" />
                 Verify &amp; Request Callback
               </button>
-              <button
-                type="button"
-                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-base)] px-4 text-sm font-semibold text-[var(--text-primary)]"
-              >
-                <CalendarCheck className="h-4 w-4" aria-hidden="true" />
-                Schedule Site / Video Visit
-              </button>
             </form>
+            <VisitSchedulerWidget />
           </div>
         </aside>
       </div>

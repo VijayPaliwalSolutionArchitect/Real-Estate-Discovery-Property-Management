@@ -4,6 +4,7 @@ import { Navbar } from "@/components/Navbar";
 import { CopilotDrawer } from "@/components/CopilotDrawer";
 import { LocaleProvider } from "@/lib/i18n";
 import { ThemeProvider } from "@/lib/theme";
+import { SavedProvider } from "@/lib/saved-store";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -42,7 +43,8 @@ export default function RootLayout({
     >
       <body className="min-h-screen flex flex-col">
         <ThemeProvider>
-          <LocaleProvider>
+          <SavedProvider>
+            <LocaleProvider>
           <a
             href="#main-content"
             className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-[8px] focus:bg-[var(--brand-primary)] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
@@ -64,6 +66,7 @@ export default function RootLayout({
             </div>
           </footer>
         </LocaleProvider>
+          </SavedProvider>
         </ThemeProvider>
       </body>
     </html>

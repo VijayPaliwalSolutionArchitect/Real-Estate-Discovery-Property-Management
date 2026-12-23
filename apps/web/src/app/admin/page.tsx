@@ -12,13 +12,30 @@ import {
   Send,
   CheckCircle2,
   ExternalLink,
+  Kanban,
+  Sliders,
 } from "lucide-react";
 import { formatListingPrice, type ListingSummary } from "@/lib/domain";
 import type { CmsConfig, EmailCampaign } from "@/lib/admin-store";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
-type AdminTab = "OVERVIEW" | "PROPERTIES" | "CMS" | "CAMPAIGNS";
+type AdminTab = "OVERVIEW" | "PROPERTIES" | "CRM" | "CMS" | "CAMPAIGNS";
+
+interface LeadCard {
+  id: string;
+  name: string;
+  property: string;
+  score: number;
+  stage: "NEW" | "CONTACTED" | "VISIT_SCHEDULED" | "QUALIFIED";
+}
+
+const INITIAL_LEADS: LeadCard[] = [
+  { id: "ld-1", name: "Rohan Mehta", property: "Indiranagar 2 BHK", score: 86, stage: "NEW" },
+  { id: "ld-2", name: "Sarah Jenkins", property: "Canary Wharf 2-Bed", score: 92, stage: "CONTACTED" },
+  { id: "ld-3", name: "Tariq Al-Mansoor", property: "Dubai Marina 2 BHK", score: 88, stage: "VISIT_SCHEDULED" },
+  { id: "ld-4", name: "Ananya Iyer", property: "Koramangala 3 BHK", score: 95, stage: "QUALIFIED" },
+];
 
 /**
  * Admin Command Center (/admin):
@@ -32,6 +49,8 @@ export default function AdminCommandCenterPage() {
   const [listings, setListings] = useState<ListingSummary[]>([]);
   const [cms, setCms] = useState<CmsConfig | null>(null);
   const [campaigns, setCampaigns] = useState<EmailCampaign[]>([]);
+  const [leads, setLeads] = useState<LeadCard[]>(INITIAL_LEADS);
+  const [flags, setFlags] = useState({ aiCopilot: true, tours360: true, instantBooking: true });
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   // New Email Campaign state
@@ -152,7 +171,8 @@ export default function AdminCommandCenterPage() {
           [
             { id: "OVERVIEW", label: "Overview", icon: LayoutDashboard },
             { id: "PROPERTIES", label: `Real Estate & PMS (${listings.length})`, icon: Building2 },
-            { id: "CMS", label: "CMS Studio", icon: FileEdit },
+            { id: "CRM", label: `CRM Pipeline (${leads.length})`, icon: Kanban },
+            { id: "CMS", label: "CMS & Flags", icon: FileEdit },
             { id: "CAMPAIGNS", label: `Email Campaigns (${campaigns.length})`, icon: Mail },
           ] as const
         ).map((item) => {
@@ -292,9 +312,51 @@ export default function AdminCommandCenterPage() {
         </div>
       )}
 
-      {/* TAB 3: CMS STUDIO */}
+      {/* TAB 2B: CRM LEAD PIPELINE KANBAN */}
+      {tab === "CRM" && (
+        <div className="mt-6 grid gap-4 md:grid-cols-4">
+          {(["NEW", "CONTACTED", "VISIT_SCHEDULED", "QUALIFIED"] as const).map((col) => (
+            <div key={col} className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-base)] p-3.5">
+              <div className="mb-3 flex items-center justify-between text-xs font-bold uppercase tracking-wide text-[var(--text-muted)]">
+                <span>{col.replace("_", " ")}</span>
+                <span className="font-mono-tabular">{leads.filter((l) => l.stage === col).length}</span>
+              </div>
+              <div className="space-y-2.5">
+                {leads
+                  .filter((l) => l.stage === col)
+                  .map((lead) => (
+                    <div key={lead.id} className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-3 text-xs">
+                      <div className="flex items-center justify-between font-semibold text-[var(--text-primary)]">
+                        <span>{lead.name}</span>
+                        <Badge variant="verified">Score {lead.score}</Badge>
+                      </div>
+                      <div className="mt-1 text-[var(--text-muted)]">{lead.property}</div>
+                      {col !== "QUALIFIED" && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const order = ["NEW", "CONTACTED", "VISIT_SCHEDULED", "QUALIFIED"] as const;
+                            const nextStage = order[order.indexOf(col) + 1];
+                            setLeads((prev) => prev.map((x) => (x.id === lead.id ? { ...x, stage: nextStage } : x)));
+                            setStatusMsg(`Moved ${lead.name} to ${nextStage}.`);
+                          }}
+                          className="mt-2.5 w-full cursor-pointer rounded-[6px] bg-[var(--surface-base)] py-1 font-semibold text-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white"
+                        >
+                          Advance Stage →
+                        </button>
+                      )}
+                    </div>
+                  ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* TAB 3: CMS STUDIO & FEATURE FLAGS */}
       {tab === "CMS" && cms && (
-        <form onSubmit={saveCms} className="mt-6 max-w-2xl space-y-4 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6">
+        <div className="mt-6 grid gap-6 lg:grid-cols-12">
+        <form onSubmit={saveCms} className="space-y-4 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 lg:col-span-7">
           <div className="flex items-center gap-2 font-display text-lg font-bold text-[var(--text-primary)]">
             <Sparkles className="size-5 text-[var(--brand-primary)]" aria-hidden="true" />
             Live Site CMS Studio (ADM-04)
@@ -338,6 +400,34 @@ export default function AdminCommandCenterPage() {
 
           <Button type="submit">Publish CMS Changes</Button>
         </form>
+
+        <div className="space-y-4 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 lg:col-span-5">
+          <div className="flex items-center gap-2 font-display text-lg font-bold text-[var(--text-primary)]">
+            <Sliders className="size-5 text-[var(--accent-teal)]" aria-hidden="true" />
+            Platform Feature Flags (ADM-05)
+          </div>
+          {(
+            [
+              { key: "aiCopilot", label: "Bottom-Docked AI RAG Copilot" },
+              { key: "tours360", label: "360° Virtual Tour Embeds" },
+              { key: "instantBooking", label: "Instant Site Visit Booking" },
+            ] as const
+          ).map((f) => (
+            <label key={f.key} className="flex items-center justify-between rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-base)] px-3.5 py-2.5 text-sm">
+              <span className="font-medium text-[var(--text-primary)]">{f.label}</span>
+              <input
+                type="checkbox"
+                checked={flags[f.key]}
+                onChange={(e) => {
+                  setFlags({ ...flags, [f.key]: e.target.checked });
+                  setStatusMsg(`Toggled feature flag ${f.key}.`);
+                }}
+                className="size-4 rounded"
+              />
+            </label>
+          ))}
+        </div>
+        </div>
       )}
 
       {/* TAB 4: EMAIL CAMPAIGNS */}
