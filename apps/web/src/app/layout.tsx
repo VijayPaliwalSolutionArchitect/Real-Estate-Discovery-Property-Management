@@ -5,6 +5,7 @@ import { CopilotDrawer } from "@/components/CopilotDrawer";
 import { LocaleProvider } from "@/lib/i18n";
 import { ThemeProvider } from "@/lib/theme";
 import { SavedProvider } from "@/lib/saved-store";
+import { AuthProvider } from "@/lib/auth-context";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -39,12 +40,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      data-theme="dark"
+      className={`dark ${plusJakarta.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen flex flex-col">
-        <ThemeProvider>
-          <SavedProvider>
-            <LocaleProvider>
+        <AuthProvider>
+          <ThemeProvider>
+            <SavedProvider>
+              <LocaleProvider>
           <a
             href="#main-content"
             className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-[8px] focus:bg-[var(--brand-primary)] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
@@ -65,9 +68,10 @@ export default function RootLayout({
               <p className="text-xs">Multi-Market · India / UAE / UK / US · JWT + RLS Secured</p>
             </div>
           </footer>
-        </LocaleProvider>
-          </SavedProvider>
-        </ThemeProvider>
+              </LocaleProvider>
+            </SavedProvider>
+          </ThemeProvider>
+        </AuthProvider>
       </body>
     </html>
   );

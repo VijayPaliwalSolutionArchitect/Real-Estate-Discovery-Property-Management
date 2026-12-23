@@ -2,26 +2,9 @@
 
 /**
  * PropSphere AI Design System Tokens (§7.1, UX-01..04)
- * Supports explicit Light/Dark dual-theme toggle via [data-theme="dark"] / .dark
- * and respects system preference when unset.
+ * Default theme is DARK; users can switch to LIGHT via the header radio toggle.
  */
 :root,
-[data-theme="light"] {
-  --surface-base: #F7F8FA;
-  --surface-raised: #FFFFFF;
-  --surface-glass: rgba(255, 255, 255, 0.72);
-  --surface-scrim: rgba(247, 248, 250, 0.85);
-  --brand-primary: #1D4ED8;
-  --accent-teal: #0E9384;
-  --state-success: #177245;
-  --state-warn: #8A5A12;
-  --state-danger: #B42318;
-  --text-primary: #0B1220;
-  --text-muted: #5A6675;
-  --border-subtle: #E2E8F0;
-  color-scheme: light;
-}
-
 [data-theme="dark"],
 .dark {
   --surface-base: #0B1220;
@@ -39,22 +22,20 @@
   color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --surface-base: #0B1220;
-    --surface-raised: #121A2A;
-    --surface-glass: rgba(18, 26, 42, 0.78);
-    --surface-scrim: rgba(11, 18, 32, 0.85);
-    --brand-primary: #7AA2FF;
-    --accent-teal: #2ED3B7;
-    --state-success: #4ADE80;
-    --state-warn: #F5A524;
-    --state-danger: #FF6B6B;
-    --text-primary: #F5F8FC;
-    --text-muted: #9CABC0;
-    --border-subtle: #1E293B;
-    color-scheme: dark;
-  }
+[data-theme="light"] {
+  --surface-base: #F7F8FA;
+  --surface-raised: #FFFFFF;
+  --surface-glass: rgba(255, 255, 255, 0.72);
+  --surface-scrim: rgba(247, 248, 250, 0.85);
+  --brand-primary: #1D4ED8;
+  --accent-teal: #0E9384;
+  --state-success: #177245;
+  --state-warn: #8A5A12;
+  --state-danger: #B42318;
+  --text-primary: #0B1220;
+  --text-muted: #5A6675;
+  --border-subtle: #E2E8F0;
+  color-scheme: light;
 }
 
 body {

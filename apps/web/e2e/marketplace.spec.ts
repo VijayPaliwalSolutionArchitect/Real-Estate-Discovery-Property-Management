@@ -45,4 +45,14 @@ test.describe("PropSphere Marketplace E2E & Accessibility", () => {
     await page.getByRole("button", { name: /Email Campaigns/i }).click();
     await expect(page.getByRole("heading", { name: /Create & Send Email Campaign/i })).toBeVisible();
   });
+
+  test("defaults to dark theme and updates navbar immediately after Google SSO login", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+    await page.goto("/login");
+    await page.getByRole("button", { name: /Continue with Google/i }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("button", { name: /Sign out/i })).toBeVisible();
+  });
 });

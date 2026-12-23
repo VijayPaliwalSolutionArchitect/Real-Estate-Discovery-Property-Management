@@ -45,12 +45,16 @@ export async function POST(request: NextRequest) {
     mfaVerified,
   };
 
+  const isHttps =
+    request.nextUrl.protocol === "https:" ||
+    request.headers.get("x-forwarded-proto") === "https";
+
   const jwt = await signSessionJwt(user);
   const response = NextResponse.json({ authenticated: true, user }, { status: 200 });
   response.cookies.set(SESSION_COOKIE_NAME, jwt, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: isHttps,
     path: "/",
     maxAge: 60 * 60 * 24 * 7,
   });

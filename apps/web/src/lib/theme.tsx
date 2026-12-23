@@ -10,7 +10,7 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = React.createContext<ThemeContextValue>({
-  theme: "light",
+  theme: "dark",
   setTheme: () => {},
 });
 
@@ -22,12 +22,12 @@ function subscribe(listener: () => void) {
 }
 
 function getSnapshot(): ThemeMode {
-  if (typeof window === "undefined") return "light";
-  return window.localStorage.getItem("ps_theme") === "dark" ? "dark" : "light";
+  if (typeof window === "undefined") return "dark";
+  return window.localStorage.getItem("ps_theme") === "light" ? "light" : "dark";
 }
 
 function getServerSnapshot(): ThemeMode {
-  return "light";
+  return "dark";
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {

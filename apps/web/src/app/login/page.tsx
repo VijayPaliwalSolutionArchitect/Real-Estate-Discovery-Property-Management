@@ -6,6 +6,7 @@ import { ShieldCheck, Lock, UserCheck, Chrome, CheckCircle2, AlertCircle } from 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { FadeIn } from "@/components/motion/MotionPrimitives";
+import { useAuth } from "@/lib/auth-context";
 
 /**
  * Dual-Mode Authentication Page (/login):
@@ -15,6 +16,7 @@ import { FadeIn } from "@/components/motion/MotionPrimitives";
  */
 export default function LoginPage() {
   const router = useRouter();
+  const { refreshSession } = useAuth();
   const [mode, setMode] = useState<"USER" | "ADMIN">("USER");
   const [email, setEmail] = useState("aarav.sharma@propsphere.ai");
   const [password, setPassword] = useState("PropSphere@2027");
@@ -52,11 +54,10 @@ export default function LoginPage() {
         setError(data.error ?? "Authentication failed.");
         return;
       }
-      setSuccess(`Signed in as ${data.user.email} (${data.user.role}) via HS256 HttpOnly JWT.`);
-      setTimeout(() => {
-        router.push(mode === "ADMIN" ? "/admin" : "/");
-        router.refresh();
-      }, 600);
+      await refreshSession();
+      setSuccess(`Signed in as ${data.user.email} (${data.user.role}). Redirecting...`);
+      router.push(mode === "ADMIN" ? "/admin" : "/");
+      router.refresh();
     } catch {
       setError("Network error while signing in.");
     } finally {
@@ -79,11 +80,10 @@ export default function LoginPage() {
         return;
       }
       if (res.ok) {
+        await refreshSession();
         setSuccess(`Google SSO verified (${data.user.email}). Redirecting...`);
-        setTimeout(() => {
-          router.push(mode === "ADMIN" ? "/admin" : "/");
-          router.refresh();
-        }, 600);
+        router.push(mode === "ADMIN" ? "/admin" : "/");
+        router.refresh();
       }
     } catch {
       setError("Google Sign-On failed.");
