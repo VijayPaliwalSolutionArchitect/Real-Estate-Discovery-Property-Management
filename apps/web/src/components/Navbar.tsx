@@ -78,6 +78,9 @@ export function Navbar() {
           <Link href="/pms" className="rounded-[8px] px-2.5 py-1.5 text-sm font-medium text-[var(--text-muted)] hover:bg-[var(--surface-base)] hover:text-[var(--text-primary)]">
             {t("nav_pms")}
           </Link>
+          <Link href="/tenant" className="rounded-[8px] px-2.5 py-1.5 text-sm font-medium text-[var(--text-muted)] hover:bg-[var(--surface-base)] hover:text-[var(--text-primary)]">
+            Tenant
+          </Link>
           <Link href="/owner" className="rounded-[8px] px-2.5 py-1.5 text-sm font-medium text-[var(--text-muted)] hover:bg-[var(--surface-base)] hover:text-[var(--text-primary)]">
             {t("nav_owner")}
           </Link>
