@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Building2,
@@ -12,12 +13,17 @@ import {
   LogOut,
   Menu,
   X,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { useLocale, type LocaleCode, type CurrencyCode } from "@/lib/i18n";
+import { useTheme } from "@/lib/theme";
 import type { BffSessionUser } from "@/lib/session-crypto";
 
 export function Navbar() {
+  const router = useRouter();
   const { locale, setLocale, currency, setCurrency, t } = useLocale();
+  const { theme, setTheme } = useTheme();
   const [user, setUser] = useState<BffSessionUser | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -33,7 +39,8 @@ export function Navbar() {
   async function handleLogout() {
     await fetch("/api/bff/session", { method: "DELETE" });
     setUser(null);
-    window.location.href = "/";
+    router.push("/");
+    router.refresh();
   }
 
   return (
@@ -109,6 +116,44 @@ export function Navbar() {
               <option value="USD">USD</option>
               <option value="GBP">GBP</option>
             </select>
+          </div>
+
+          {/* Dual Theme Radio Toggle (Light / Dark) right next to Currency */}
+          <div
+            role="radiogroup"
+            aria-label="Color theme"
+            className="inline-flex items-center rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-base)] p-0.5"
+          >
+            <button
+              type="button"
+              role="radio"
+              aria-checked={theme === "light"}
+              aria-label="Light theme"
+              onClick={() => setTheme("light")}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-[6px] px-2 py-1 text-xs font-semibold transition-colors ${
+                theme === "light"
+                  ? "bg-[var(--surface-raised)] text-[var(--text-primary)] shadow-xs"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <Sun className="size-3.5" aria-hidden="true" />
+              <span className="hidden xl:inline">Light</span>
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={theme === "dark"}
+              aria-label="Dark theme"
+              onClick={() => setTheme("dark")}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-[6px] px-2 py-1 text-xs font-semibold transition-colors ${
+                theme === "dark"
+                  ? "bg-[var(--surface-raised)] text-[var(--brand-primary)] shadow-xs"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <Moon className="size-3.5" aria-hidden="true" />
+              <span className="hidden xl:inline">Dark</span>
+            </button>
           </div>
 
           {user ? (
