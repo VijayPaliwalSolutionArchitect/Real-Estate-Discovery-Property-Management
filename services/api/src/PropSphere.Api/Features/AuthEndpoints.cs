@@ -15,7 +15,9 @@ public static class AuthEndpoints
 {
     public static RouteGroupBuilder MapAuthEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/v1/auth").WithTags("Auth");
+        var group = app.MapGroup("/api/v1/auth")
+            .WithTags("Auth")
+            .RequireRateLimiting("auth");
 
         group.MapPost("/refresh", RefreshAsync).WithName("RefreshSession");
         group.MapGet("/me", GetMe).WithName("GetCurrentUser");

@@ -1,3 +1,5 @@
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using PropSphere.Api.Domain;
 using PropSphere.Api.Features;
@@ -5,9 +7,26 @@ using PropSphere.Api.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// RFC 9457 ProblemDetails (PLT-01) & OpenAPI 3.1
+// RFC 9457 ProblemDetails (PLT-01), .NET 10 AddValidation(), OpenAPI 3.1, and Rate Limiting (§5)
 builder.Services.AddProblemDetails();
+builder.Services.AddValidation();
 builder.Services.AddOpenApi();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddFixedWindowLimiter("auth", opt =>
+    {
+        opt.Window = TimeSpan.FromMinutes(1);
+        opt.PermitLimit = 30;
+        opt.QueueLimit = 2;
+    });
+    options.AddFixedWindowLimiter("ai", opt =>
+    {
+        opt.Window = TimeSpan.FromMinutes(1);
+        opt.PermitLimit = 60;
+        opt.QueueLimit = 5;
+    });
+});
 
 // MarketProfile config-driven (India-first per §3.1, CMP-01)
 builder.Services.AddSingleton(MarketProfile.IndiaDefault);
@@ -61,6 +80,7 @@ if (useSqlite)
 }
 
 app.UseExceptionHandler();
+app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
 {
@@ -91,5 +111,6 @@ app.MapWebhooksEndpoints();
 app.MapDealsAndScreeningEndpoints();
 app.MapOwnerDocsAndTaxEndpoints();
 app.MapProjectsAndValuationEndpoints();
+app.MapAiStreamEndpoints();
 
 app.Run();

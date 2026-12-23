@@ -3,7 +3,13 @@ namespace PropSphere.Api.Domain;
 public sealed class AppUser
 {
     public Guid Id { get; init; } = Guid.NewGuid();
-    public required string Email { get; set; }
+    public required string Email
+    {
+        get;
+        set => field = string.IsNullOrWhiteSpace(value)
+            ? throw new ArgumentException("Email cannot be empty.", nameof(value))
+            : value.Trim().ToLowerInvariant();
+    }
     public required string FullName { get; set; }
     public string RoleCode { get; set; } = "BUYER";
     public bool MfaEnabled { get; set; }
