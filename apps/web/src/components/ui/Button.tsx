@@ -1,46 +1,48 @@
-import React from "react";
-import { cn } from "@/lib/cn";
+import * as React from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
 
-export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost";
-export type ButtonSize = "sm" | "md" | "lg";
+const buttonVariants = cva(
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[10px] text-sm font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
+  {
+    variants: {
+      variant: {
+        default:
+          "bg-[var(--brand-primary)] text-white shadow-sm hover:opacity-95 active:scale-[0.99]",
+        secondary:
+          "border border-[var(--border-subtle)] bg-[var(--surface-raised)] text-[var(--text-primary)] hover:bg-[var(--surface-base)]",
+        teal:
+          "bg-[var(--accent-teal)] text-white shadow-sm hover:opacity-95",
+        ghost:
+          "text-[var(--text-muted)] hover:bg-[var(--surface-base)] hover:text-[var(--text-primary)]",
+        danger:
+          "bg-[var(--state-danger)] text-white hover:opacity-95",
+      },
+      size: {
+        default: "h-10 px-4 py-2",
+        sm: "h-8 rounded-[8px] px-3 text-xs",
+        lg: "h-11 px-6 text-sm",
+        icon: "size-9",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  }
+);
 
-const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: "bg-[var(--brand-primary)] text-white font-semibold hover:opacity-92",
-  secondary: "bg-[var(--accent-teal)] text-white font-semibold hover:opacity-92",
-  outline:
-    "border border-[var(--border-subtle)] bg-[var(--surface-raised)] text-[var(--text-primary)] font-medium hover:border-[var(--brand-primary)]",
-  ghost:
-    "bg-transparent text-[var(--text-muted)] font-medium hover:bg-[var(--surface-base)] hover:text-[var(--text-primary)]",
-};
-
-const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "h-9 px-3 text-xs rounded-[6px]",
-  md: "h-10 px-4 text-sm rounded-[8px]",
-  lg: "h-11 px-5 text-sm rounded-[10px]",
-};
-
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
-}
+export interface ButtonProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+    VariantProps<typeof buttonVariants> {}
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = "primary", size = "md", type = "button", ...props }, ref) => (
+  ({ className, variant, size, ...props }, ref) => (
     <button
       ref={ref}
-      type={type}
-      className={cn(
-        "inline-flex items-center justify-center gap-2 cursor-pointer select-none",
-        "transition-[transform,opacity,border-color,background-color,color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]",
-        "active:scale-[0.985] disabled:pointer-events-none disabled:opacity-50",
-        "focus-visible:outline-2 focus-visible:outline-[var(--brand-primary)] focus-visible:outline-offset-2",
-        VARIANT_CLASSES[variant],
-        SIZE_CLASSES[size],
-        className
-      )}
+      className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     />
   )
 );
-
 Button.displayName = "Button";

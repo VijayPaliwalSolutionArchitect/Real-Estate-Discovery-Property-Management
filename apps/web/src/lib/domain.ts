@@ -13,6 +13,9 @@ export interface ListingSummary {
   title: string;
   description: string;
   intent: ListingIntent;
+  unitKind?: string;
+  highlights?: string[];
+  accentHue?: string;
   priceAmount: number;
   currencyCode: string;
   priceBasis: "TOTAL" | "PER_MONTH" | "PER_SQFT" | "PER_BED";
@@ -23,6 +26,7 @@ export interface ListingSummary {
   bathrooms?: number;
   locality: string;
   city: string;
+  country?: string;
   latitude: number;
   longitude: number;
   isVerified: boolean;

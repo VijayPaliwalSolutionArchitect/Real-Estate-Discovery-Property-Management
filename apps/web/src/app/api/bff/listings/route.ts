@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { evaluateFairHousingCopy } from "@/lib/domain";
-import { SEED_LISTINGS } from "@/lib/seed-data";
+import { getAdminStore } from "@/lib/admin-store";
 
 const API_BASE_URL = process.env.API_BASE_URL ?? "http://localhost:5100";
 
@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
     // Upstream offline in local UI dev — fall back to deterministic seed filter
   }
 
-  const filtered = SEED_LISTINGS.filter((item) => {
+  const filtered = getAdminStore().listings.filter((item) => {
     if (intent && item.intent !== intent) return false;
     if (city && item.city.toLowerCase() !== city.toLowerCase()) return false;
     if (verifiedOnly && !item.isVerified) return false;

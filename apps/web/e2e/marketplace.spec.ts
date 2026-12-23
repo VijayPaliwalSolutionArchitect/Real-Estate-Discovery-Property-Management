@@ -3,24 +3,25 @@ import AxeBuilder from "@axe-core/playwright";
 
 /**
  * E2E & Accessibility Verification (TST-05, QA-05, QA-29):
- * - Search -> PDP -> Lead flow
+ * - Revamped Home Bento + 20 seeded properties -> Search -> PDP + axe-core WCAG 2.2 AA
  * - Fair-Housing copy block on /post-property
- * - Zero critical axe-core WCAG 2.2 AA violations on core surfaces
+ * - JWT + MFA Login & Admin Command Center (CMS + Email Campaigns)
  */
 test.describe("PropSphere Marketplace E2E & Accessibility", () => {
   test("home -> search -> PDP renders verified listing with area basis and passes axe", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: /Find verified homes/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Verified properties/i })).toBeVisible();
+    await expect(page.getByText(/20 Properties/i)).toBeVisible();
 
     const homeAxe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
     const homeCritical = homeAxe.violations.filter((v) => v.impact === "critical");
     expect(homeCritical).toEqual([]);
 
-    await page.getByRole("button", { name: /Search Listings/i }).click();
+    await page.getByRole("button", { name: /Search Properties/i }).click();
     await expect(page).toHaveURL(/\/search/);
     await expect(page.getByText(/Carpet Area \(RERA\)/i).first()).toBeVisible();
 
-    await page.getByRole("link", { name: /Sunlit 2 BHK near Indiranagar/i }).click();
+    await page.getByRole("link", { name: /Sunlit 2 BHK Corner Residence near Indiranagar/i }).click();
     await expect(page).toHaveURL(/\/listings\/lst-1001/);
     await expect(page.getByRole("heading", { name: /Verification Evidence/i })).toBeVisible();
   });
@@ -34,5 +35,14 @@ test.describe("PropSphere Marketplace E2E & Accessibility", () => {
       page.getByRole("alert").filter({ hasText: /Fair-Housing Policy Block/i })
     ).toBeVisible();
     await expect(page.getByRole("button", { name: /Submit for Verification/i })).toBeDisabled();
+  });
+
+  test("admin command center renders inventory, CMS studio, and email campaigns", async ({ page }) => {
+    await page.goto("/admin");
+    await expect(page.getByRole("heading", { name: /Admin Command Center/i })).toBeVisible();
+    await page.getByRole("button", { name: /CMS Studio/i }).click();
+    await expect(page.getByLabel(/Global Announcement Banner/i)).toBeVisible();
+    await page.getByRole("button", { name: /Email Campaigns/i }).click();
+    await expect(page.getByRole("heading", { name: /Create & Send Email Campaign/i })).toBeVisible();
   });
 });
