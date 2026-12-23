@@ -14,13 +14,15 @@ import {
   ExternalLink,
   Kanban,
   Sliders,
+  Database,
+  RefreshCw,
 } from "lucide-react";
 import { formatListingPrice, type ListingSummary } from "@/lib/domain";
 import type { CmsConfig, EmailCampaign } from "@/lib/admin-store";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
-type AdminTab = "OVERVIEW" | "PROPERTIES" | "CRM" | "CMS" | "CAMPAIGNS";
+type AdminTab = "OVERVIEW" | "PROPERTIES" | "CRM" | "CMS" | "CAMPAIGNS" | "RAG";
 
 interface LeadCard {
   id: string;
@@ -174,6 +176,7 @@ export default function AdminCommandCenterPage() {
             { id: "CRM", label: `CRM Pipeline (${leads.length})`, icon: Kanban },
             { id: "CMS", label: "CMS & Flags", icon: FileEdit },
             { id: "CAMPAIGNS", label: `Email Campaigns (${campaigns.length})`, icon: Mail },
+            { id: "RAG", label: "AI RAG Sync", icon: Database },
           ] as const
         ).map((item) => {
           const Icon = item.icon;
@@ -506,6 +509,41 @@ export default function AdminCommandCenterPage() {
                   <span>Recipients: {c.recipients.toLocaleString("en-IN")}</span>
                   <span>Open: {c.openRatePct}%</span>
                   <span>CTR: {c.clickRatePct}%</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 5: AI RAG KNOWLEDGE BASE SYNC */}
+      {tab === "RAG" && (
+        <div className="mt-6 space-y-4 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
+                Admin RAG Knowledge Base Sync (pgvector · AI-03/04)
+              </h2>
+              <p className="text-xs text-[var(--text-muted)]">
+                Public corpus (brochures, bye-laws) and private tenant-scoped leases are indexed separately with ACLs.
+              </p>
+            </div>
+            <Button onClick={() => setStatusMsg("Triggered pgvector re-indexing across 3 knowledge documents.")}>
+              <RefreshCw className="size-4" aria-hidden="true" />
+              Re-Index Vector Store
+            </Button>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              { title: "Society Bye-Laws v2.4.pdf", scope: "PUBLIC_CORPUS", chunks: 42 },
+              { title: "RERA Compliance & Carpet Guide.md", scope: "PUBLIC_CORPUS", chunks: 28 },
+              { title: "Active Tenant Leases (Org-Scoped)", scope: "PRIVATE_TENANT", chunks: 64 },
+            ].map((doc) => (
+              <div key={doc.title} className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-base)] p-4 text-xs">
+                <div className="font-bold text-[var(--text-primary)]">{doc.title}</div>
+                <div className="mt-2 flex items-center justify-between">
+                  <Badge variant={doc.scope === "PUBLIC_CORPUS" ? "verified" : "brand"}>{doc.scope}</Badge>
+                  <span className="font-mono-tabular text-[var(--text-muted)]">{doc.chunks} chunks</span>
                 </div>
               </div>
             ))}
