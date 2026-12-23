@@ -1,11 +1,14 @@
 import { ShieldCheck, Clock } from "lucide-react";
-import { SEED_LISTINGS } from "@/lib/seed-data";
+import { getAdminStore } from "@/lib/admin-store";
+
+export const dynamic = "force-dynamic";
 
 /**
  * Admin / Listing Ops Verification Queue (TRUST-03, ADM-03).
  * Displays sticky-header data grid with SLA age, verification level, and reason-code actions.
  */
 export default function AdminVerificationPage() {
+  const listings = getAdminStore().listings;
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -35,7 +38,7 @@ export default function AdminVerificationPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--border-subtle)]">
-            {SEED_LISTINGS.map((item) => (
+            {listings.map((item) => (
               <tr key={item.id} className="hover:bg-[var(--surface-base)]">
                 <td className="px-4 py-3 font-medium text-[var(--text-primary)]">
                   <div>{item.title}</div>

@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { SlidersHorizontal, AlertCircle } from "lucide-react";
-import { SEED_LISTINGS } from "@/lib/seed-data";
+import { getAdminStore } from "@/lib/admin-store";
 import { SearchClient } from "@/components/SearchClient";
 import type { ListingIntent } from "@/lib/domain";
+
+export const dynamic = "force-dynamic";
 
 interface SearchPageProps {
   searchParams: Promise<{
@@ -21,7 +23,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const q = params.q?.trim().toLowerCase() ?? "";
   const verifiedOnly = params.verifiedOnly === "true";
 
-  const results = SEED_LISTINGS.filter((item) => {
+  const results = getAdminStore().listings.filter((item) => {
     if (intent && item.intent !== intent) return false;
     if (verifiedOnly && !item.isVerified) return false;
     if (q) {

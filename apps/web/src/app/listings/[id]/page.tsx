@@ -2,8 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ShieldCheck, Layers, Sparkles, ArrowLeft, PhoneCall } from "lucide-react";
 import { formatAreaBasisLabel, formatListingPrice } from "@/lib/domain";
-import { SEED_LISTINGS } from "@/lib/seed-data";
+import { getAdminStore } from "@/lib/admin-store";
 import { PdpPriceAndTourSection, VisitSchedulerWidget } from "@/components/PdpInteractiveExtras";
+
+export const dynamic = "force-dynamic";
 
 interface PdpProps {
   params: Promise<{ id: string }>;
@@ -19,7 +21,7 @@ interface PdpProps {
  */
 export default async function ListingDetailPage({ params }: PdpProps) {
   const { id } = await params;
-  const listing = SEED_LISTINGS.find((l) => l.id === id);
+  const listing = getAdminStore().listings.find((l) => l.id === id);
 
   if (!listing) {
     notFound();
