@@ -25,8 +25,20 @@ export function ListingCard({ listing, featured = false }: ListingCardProps) {
   return (
     <SpotlightCard className={featured ? "sm:col-span-2" : undefined}>
       <article className="flex h-full flex-col justify-between">
-        {/* Property Photo Header with Solid Scrim Pills (UX-02 compliant) */}
-        <div className={`relative h-44 w-full overflow-hidden bg-gradient-to-br ${gradient}`}>
+        {/* Property Photo Header with 3D Tilt & Solid Scrim Pills (UX-02 compliant) */}
+        <div
+          onPointerMove={(e) => {
+            if (e.pointerType !== "mouse") return;
+            const r = e.currentTarget.getBoundingClientRect();
+            const x = (e.clientX - r.left) / r.width - 0.5;
+            const y = (e.clientY - r.top) / r.height - 0.5;
+            e.currentTarget.style.transform = `perspective(700px) rotateY(${(x * 8).toFixed(2)}deg) rotateX(${(-y * 8).toFixed(2)}deg)`;
+          }}
+          onPointerLeave={(e) => {
+            e.currentTarget.style.transform = "";
+          }}
+          className={`relative h-44 w-full overflow-hidden bg-gradient-to-br ${gradient} transition-transform duration-300 ease-out`}
+        >
           {listing.imageUrl && (
             // eslint-disable-next-line @next/next/no-img-element
             <img

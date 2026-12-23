@@ -17,6 +17,7 @@ import { ListingCard } from "@/components/ListingCard";
 import { SEED_LISTINGS } from "@/lib/seed-data";
 import { useLocale } from "@/lib/i18n";
 import { FadeIn, SpotlightCard } from "@/components/motion/MotionPrimitives";
+import { NetworkCanvas } from "@/components/motion/NetworkCanvas";
 import { Badge } from "@/components/ui/badge";
 import type { ListingIntent } from "@/lib/domain";
 
@@ -42,12 +43,12 @@ export default function HomePage() {
       {/* Top Bento Grid: Hero (8 cols) + Live Platform Metrics & Quick Portals (4 cols) */}
       <section className="grid gap-5 lg:grid-cols-12">
         <FadeIn className="lg:col-span-8">
-          <div className="relative h-full overflow-hidden rounded-[20px] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 shadow-xs sm:p-9">
-            {/* Subtle top-right decorative gradient orb — zero text overlaps it */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-gradient-to-br from-blue-500/15 via-teal-400/10 to-transparent blur-2xl"
-            />
+          <div
+            className="relative h-full overflow-hidden rounded-[22px] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 shadow-sm sm:p-9"
+            style={{ backgroundImage: "var(--hero-grad)" }}
+          >
+            <div aria-hidden="true" className="hero-grid-mask pointer-events-none absolute inset-0 opacity-60" />
+            <NetworkCanvas />
 
             <div className="relative z-10">
               <Badge variant="verified">
@@ -55,7 +56,8 @@ export default function HomePage() {
                 {t("hero_badge")}
               </Badge>
 
-              <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
+              <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl lg:text-[44px] lg:leading-[1.1]">
+                <span className="az-grad">Trust-First</span>{" "}
                 {t("hero_title")}
               </h1>
 
@@ -99,7 +101,7 @@ export default function HomePage() {
                 <div className="sm:col-span-3">
                   <button
                     type="submit"
-                    className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[8px] bg-[var(--brand-primary)] px-4 text-sm font-semibold text-white shadow-xs transition-opacity hover:opacity-95"
+                    className="btn-glow inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[8px] px-4 text-sm font-bold"
                   >
                     <Search className="size-4" aria-hidden="true" />
                     <span>{t("search_cta")}</span>

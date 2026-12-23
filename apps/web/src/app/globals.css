@@ -2,39 +2,61 @@
 
 /**
  * PropSphere AI Design System Tokens (§7.1, UX-01..04)
- * Default theme is DARK; users can switch to LIGHT via the header radio toggle.
+ * - Dark Theme (Default): Azure Blue (#050d1a / #0d2040 / #2da0ff / #50e6ff)
+ * - Light Theme: Warm Amber / Paper (#fdf8f2 / #ffffff / #d95d16 / #ffb547)
+ * Includes .fx pointer-tracking spotlight + gradient border mask from reference design.
  */
 :root,
 [data-theme="dark"],
 .dark {
-  --surface-base: #0B1220;
-  --surface-raised: #121A2A;
-  --surface-glass: rgba(18, 26, 42, 0.78);
-  --surface-scrim: rgba(11, 18, 32, 0.85);
-  --brand-primary: #7AA2FF;
-  --accent-teal: #2ED3B7;
-  --state-success: #4ADE80;
-  --state-warn: #F5A524;
-  --state-danger: #FF6B6B;
-  --text-primary: #F5F8FC;
-  --text-muted: #9CABC0;
-  --border-subtle: #1E293B;
+  --surface-base: #050d1a;
+  --surface-raised: #0d2040;
+  --surface-raised-2: #102a52;
+  --surface-glass: rgba(5, 13, 26, 0.78);
+  --surface-scrim: rgba(5, 13, 26, 0.88);
+  --brand-primary: #2da0ff;
+  --accent-teal: #50e6ff;
+  --accent-warm: #6d8bff;
+  --state-success: #3ddc97;
+  --state-warn: #ffb547;
+  --state-danger: #ff6b6b;
+  --text-primary: #e8f3ff;
+  --text-muted: #8fa8c4;
+  --border-subtle: rgba(110, 175, 255, 0.18);
+  --fx-glow: rgba(80, 230, 255, 0.22);
+  --fx-ring-1: #50e6ff;
+  --fx-ring-2: #2da0ff;
+  --btn-text: #031325;
+  --btn-grad: linear-gradient(100deg, #50e6ff, #2da0ff);
+  --btn-shadow: 0 10px 34px -10px rgba(45, 160, 255, 0.75);
+  --hero-grad: radial-gradient(70% 55% at 80% 20%, rgba(0, 120, 212, 0.35), transparent 70%),
+    radial-gradient(50% 40% at 0% 100%, rgba(80, 230, 255, 0.12), transparent 70%);
   color-scheme: dark;
 }
 
 [data-theme="light"] {
-  --surface-base: #F7F8FA;
-  --surface-raised: #FFFFFF;
-  --surface-glass: rgba(255, 255, 255, 0.72);
-  --surface-scrim: rgba(247, 248, 250, 0.85);
-  --brand-primary: #1D4ED8;
-  --accent-teal: #0E9384;
+  --surface-base: #fdf8f2;
+  --surface-raised: #ffffff;
+  --surface-raised-2: #f4e9da;
+  --surface-glass: rgba(253, 248, 242, 0.84);
+  --surface-scrim: rgba(253, 248, 242, 0.9);
+  --brand-primary: #d95d16;
+  --accent-teal: #b45309;
+  --accent-warm: #ffb547;
   --state-success: #177245;
-  --state-warn: #8A5A12;
-  --state-danger: #B42318;
-  --text-primary: #0B1220;
-  --text-muted: #5A6675;
-  --border-subtle: #E2E8F0;
+  --state-warn: #9a4a00;
+  --state-danger: #b42318;
+  --text-primary: #1c120e;
+  --text-muted: #6b5344;
+  --border-subtle: rgba(180, 95, 35, 0.2);
+  --fx-glow: rgba(255, 138, 61, 0.2);
+  --fx-ring-1: #ffb547;
+  --fx-ring-2: #ff5f6d;
+  --btn-text: #ffffff;
+  --btn-grad: linear-gradient(100deg, #f59e0b, #ea580c 55%, #e11d48);
+  --btn-shadow: 0 10px 30px -10px rgba(234, 88, 12, 0.55);
+  --hero-grad: radial-gradient(65% 55% at 85% 15%, rgba(255, 181, 71, 0.22), transparent 70%),
+    radial-gradient(50% 45% at 5% 90%, rgba(255, 95, 109, 0.12), transparent 70%);
   color-scheme: light;
 }
 
@@ -43,7 +65,7 @@ body {
   color: var(--text-primary);
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 150ms ease-out, color 150ms ease-out;
+  transition: background-color 180ms ease-out, color 180ms ease-out;
 }
 
 .font-display {
@@ -55,9 +77,76 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Signature Azure / Amber gradient display text */
+.az-grad {
+  background: linear-gradient(95deg, var(--fx-ring-1), var(--fx-ring-2) 55%, var(--accent-warm));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Glowing primary CTA button from reference design */
+.btn-glow {
+  background: var(--btn-grad);
+  color: var(--btn-text);
+  box-shadow: var(--btn-shadow);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms ease;
+}
+.btn-glow:hover {
+  transform: translateY(-2px);
+}
+
+/* Pointer-tracking .fx spotlight + masked 1.5px gradient border */
+.fx-card {
+  position: relative;
+  isolation: isolate;
+}
+.fx-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 0%), var(--fx-glow), transparent 62%);
+  opacity: 0;
+  transition: opacity 0.32s ease;
+  z-index: 0;
+  pointer-events: none;
+}
+.fx-card:hover::before {
+  opacity: 1;
+}
+.fx-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), var(--fx-ring-1), var(--fx-ring-2) 45%, transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.32s ease;
+  pointer-events: none;
+  z-index: 20;
+}
+.fx-card:hover::after {
+  opacity: 1;
+}
+
+/* Architectural faint grid mask */
+.hero-grid-mask {
+  background-image: linear-gradient(var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
+  background-size: 36px 36px;
+  -webkit-mask-image: radial-gradient(75% 75% at 50% 45%, #000, transparent 85%);
+  mask-image: radial-gradient(75% 75% at 50% 45%, #000, transparent 85%);
+}
+
 /* WCAG 2.4.11 Focus not obscured */
 :focus-visible {
-  outline: 2px solid var(--brand-primary);
+  outline: 2px solid var(--accent-teal);
   outline-offset: 2px;
 }
 
