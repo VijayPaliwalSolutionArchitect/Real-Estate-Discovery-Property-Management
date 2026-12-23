@@ -30,6 +30,10 @@ export const metadata: Metadata = {
   title: "PropSphere AI — Trust-First Real Estate Discovery & Property Management",
   description:
     "Verified property marketplace and property management operating system. Evidence-backed listings, transparent carpet area, and fair-housing compliance.",
+  icons: {
+    icon: "/favicon.ico",
+    apple: "/brand/logo.png",
+  },
 };
 
 export default function RootLayout({

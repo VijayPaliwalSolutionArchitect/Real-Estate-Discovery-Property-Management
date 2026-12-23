@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  Building2,
   ShieldCheck,
   PlusCircle,
   LayoutDashboard,
@@ -68,9 +67,12 @@ export function Navbar() {
             href="/"
             className="flex shrink-0 items-center gap-2.5 font-display text-lg font-bold tracking-tight text-[var(--text-primary)]"
           >
-            <span className="flex size-9 items-center justify-center rounded-[10px] bg-[var(--brand-primary)] text-white shadow-xs">
-              <Building2 className="size-5" aria-hidden="true" />
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/logo.png"
+              alt="PropSphere AI Brand Logo"
+              className="size-9 rounded-[10px] bg-white/95 object-contain p-0.5 shadow-xs"
+            />
             <span>{t("brand")}</span>
           </Link>
 
