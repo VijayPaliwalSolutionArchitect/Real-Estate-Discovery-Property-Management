@@ -102,3 +102,7 @@ sudo systemctl reload caddy
 
 - Schedule daily `pg_dump` backups to off-server S3-compatible storage and test monthly restores (`PLT-09`).
 - Never expose ports `5100`, `8001`, `5432`, `6379`, or `9200` publicly in your VPS firewall (`ufw allow 80,443/tcp`).
+
+## 7. Latest Production Verification Notes (`2026-12-25`)
+- **Frontend Assets & Map**: Ensure outbound HTTPS from client browsers to `*.basemaps.cartocdn.com` is permitted for Leaflet Dark/Voyager map tiles on `/search`, and `public/brand/logo.png` + `public/favicon.ico` are included in the build.
+- **Health Check**: Verify `curl -fsS http://127.0.0.1:3000/api/bff/listings` and `curl -fsS http://127.0.0.1:5100/health` after `systemctl restart propsphere-web propsphere-api`.
