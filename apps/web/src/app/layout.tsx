@@ -2,10 +2,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Navbar } from "@/components/Navbar";
 import { CopilotDrawer } from "@/components/CopilotDrawer";
-import { LocaleProvider } from "@/lib/i18n";
-import { ThemeProvider } from "@/lib/theme";
-import { SavedProvider } from "@/lib/saved-store";
-import { AuthProvider } from "@/lib/auth-context";
+import { MotionShell } from "@/components/motion/MotionPrimitives";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -30,10 +27,6 @@ export const metadata: Metadata = {
   title: "PropSphere AI — Trust-First Real Estate Discovery & Property Management",
   description:
     "Verified property marketplace and property management operating system. Evidence-backed listings, transparent carpet area, and fair-housing compliance.",
-  icons: {
-    icon: "/favicon.ico",
-    apple: "/brand/logo.png",
-  },
 };
 
 export default function RootLayout({
@@ -44,38 +37,31 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="dark"
-      className={`dark ${plusJakarta.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${plusJakarta.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen flex flex-col overflow-x-clip">
-        <AuthProvider>
-          <ThemeProvider>
-            <SavedProvider>
-              <LocaleProvider>
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-[8px] focus:bg-[var(--brand-primary)] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
-          >
-            Skip to main content
-          </a>
+      <body className="min-h-screen flex flex-col">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-[8px] focus:bg-[var(--brand-primary)] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
+        >
+          Skip to main content
+        </a>
+        <MotionShell>
           <Navbar />
           <main id="main-content" className="flex-1 overflow-x-clip">
             {children}
           </main>
           <CopilotDrawer />
-          <footer className="border-t border-[var(--border-subtle)] bg-[var(--surface-raised)] py-8 text-sm text-[var(--text-muted)]">
-            <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-              <p>
-                PropSphere AI — Equal Housing &amp; Anti-Discrimination Policy (TRUST-05):
-                Protected attributes are never filterable or rankable.
-              </p>
-              <p className="text-xs">Multi-Market · India / UAE / UK / US · JWT + RLS Secured</p>
-            </div>
-          </footer>
-              </LocaleProvider>
-            </SavedProvider>
-          </ThemeProvider>
-        </AuthProvider>
+        </MotionShell>
+        <footer className="border-t border-[var(--border-subtle)] bg-[var(--surface-raised)] py-8 text-sm text-[var(--text-muted)]">
+          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+            <p>
+              PropSphere AI — Equal Housing &amp; Anti-Discrimination Policy (TRUST-05):
+              Protected attributes are never filterable or rankable.
+            </p>
+            <p className="text-xs">Phase 1 · Market Profile: India (RERA / DPDP)</p>
+          </div>
+        </footer>
       </body>
     </html>
   );

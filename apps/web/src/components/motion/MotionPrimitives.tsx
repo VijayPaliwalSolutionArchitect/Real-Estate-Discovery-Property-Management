@@ -1,13 +1,40 @@
 "use client";
 
-import * as React from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { cn } from "@/lib/utils";
+import React from "react";
+import { MotionConfig, motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 
-/**
- * Compositor-only entrance reveal (transform + opacity) respecting prefers-reduced-motion.
- */
-export function FadeIn({
+const PRO_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
+export function ScrollProgressBar() {
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 240,
+    damping: 32,
+    restDelta: 0.001,
+  });
+
+  if (reduce) return null;
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      style={{ scaleX }}
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-gradient-to-r from-[var(--brand-primary)] via-[var(--accent-teal)] to-[var(--brand-primary)]"
+    />
+  );
+}
+
+export function MotionShell({ children }: { children: React.ReactNode }) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <ScrollProgressBar />
+      {children}
+    </MotionConfig>
+  );
+}
+
+export function RevealBlock({
   children,
   className,
   delay = 0,
@@ -18,11 +45,16 @@ export function FadeIn({
 }) {
   const reduce = useReducedMotion();
 
+  if (reduce) {
+    return <div className={className}>{children}</div>;
+  }
+
   return (
     <motion.div
-      initial={reduce ? false : { opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28, delay, ease: [0.16, 1, 0.3, 1] }}
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.14 }}
+      transition={{ duration: 0.36, delay, ease: PRO_EASE }}
       className={className}
     >
       {children}
@@ -30,12 +62,9 @@ export function FadeIn({
   );
 }
 
-/**
- * Interactive Bento Spotlight Card (.fx-card):
- * - Updates --mx / --my pointer coordinates for radial spotlight + 1.5px gradient border mask
- * - Subtle hover elevation via Framer Motion (transform only)
- */
-export function SpotlightCard({
+export const FadeIn = RevealBlock;
+
+export function StaggerGrid({
   children,
   className,
 }: {
@@ -44,22 +73,53 @@ export function SpotlightCard({
 }) {
   const reduce = useReducedMotion();
 
+  if (reduce) {
+    return <div className={className}>{children}</div>;
+  }
+
   return (
     <motion.div
-      whileHover={reduce ? undefined : { y: -3 }}
-      transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-      onPointerMove={(e) => {
-        if (reduce) return;
-        const rect = e.currentTarget.getBoundingClientRect();
-        e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-        e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.1 }}
+      variants={{
+        hidden: {},
+        visible: { transition: { staggerChildren: 0.05 } },
       }}
-      className={cn(
-        "fx-card overflow-hidden rounded-[18px] border border-[var(--border-subtle)] bg-[var(--surface-raised)] transition-shadow hover:shadow-lg",
-        className
-      )}
+      className={className}
     >
-      <div className="relative z-10 h-full">{children}</div>
+      {children}
+    </motion.div>
+  );
+}
+
+export function StaggerCard({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const reduce = useReducedMotion();
+
+  if (reduce) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      variants={{
+        hidden: { opacity: 0, y: 12 },
+        visible: {
+          opacity: 1,
+          y: 0,
+          transition: { duration: 0.3, ease: PRO_EASE },
+        },
+      }}
+      whileHover={{ y: -3, transition: { duration: 0.15, ease: PRO_EASE } }}
+      className={className}
+    >
+      {children}
     </motion.div>
   );
 }
