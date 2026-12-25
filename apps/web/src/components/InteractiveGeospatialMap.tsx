@@ -4,26 +4,39 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { formatListingPrice, type ListingSummary } from "@/lib/domain";
+import type { GeoDrawMode, GeoPoint } from "@/lib/geo-filter";
 
 interface InteractiveGeospatialMapProps {
   listings: ListingSummary[];
   activeId: string | null;
   onSelect: (id: string) => void;
+  drawMode?: GeoDrawMode;
+  radiusCenter?: GeoPoint | null;
+  radiusKm?: number;
+  polygonPoints?: GeoPoint[];
+  onMapClick?: (point: GeoPoint) => void;
 }
 
 /**
  * Real interactive Leaflet geospatial map (SRID 4326) with CartoDB Dark/Light tiles,
- * clickable price-pill markers, zoom/pan, and automatic bounds fitting.
+ * clickable price-pill markers, zoom/pan, and interactive Radius/Polygon boundary overlays.
  */
 export default function InteractiveGeospatialMap({
   listings,
   activeId,
   onSelect,
+  drawMode = "NONE",
+  radiusCenter = null,
+  radiusKm = 25,
+  polygonPoints = [],
+  onMapClick,
 }: InteractiveGeospatialMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
-  const tileLayerRef = useRef<L.TileLayer | null>(null);
+  const overlayLayerRef = useRef<L.LayerGroup | null>(null);
+  const onMapClickRef = useRef(onMapClick);
+  onMapClickRef.current = onMapClick;
 
   // Initialize Leaflet map once
   useEffect(() => {
@@ -46,19 +59,24 @@ export default function InteractiveGeospatialMap({
       maxZoom: 19,
     }).addTo(map);
 
+    const overlayLayer = L.layerGroup().addTo(map);
     const markersLayer = L.layerGroup().addTo(map);
 
+    map.on("click", (e: L.LeafletMouseEvent) => {
+      onMapClickRef.current?.({ lat: e.latlng.lat, lng: e.latlng.lng });
+    });
+
     mapRef.current = map;
-    tileLayerRef.current = tileLayer;
+    overlayLayerRef.current = overlayLayer;
     markersLayerRef.current = markersLayer;
 
-    // Watch theme class changes on <html> to swap Dark Matter <-> Voyager tiles
     const observer = new MutationObserver(() => {
       const nowDark = !document.documentElement.classList.contains("light");
-      const nextUrl = nowDark
-        ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-        : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
-      tileLayer.setUrl(nextUrl);
+      tileLayer.setUrl(
+        nowDark
+          ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+      );
     });
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
@@ -66,12 +84,12 @@ export default function InteractiveGeospatialMap({
       observer.disconnect();
       map.remove();
       mapRef.current = null;
+      overlayLayerRef.current = null;
       markersLayerRef.current = null;
-      tileLayerRef.current = null;
     };
   }, []);
 
-  // Update markers and fit bounds when listings or activeId change
+  // Update markers and fit bounds when listings or activeId change (skip auto-fit while actively drawing)
   useEffect(() => {
     const map = mapRef.current;
     const layer = markersLayerRef.current;
@@ -117,15 +135,64 @@ export default function InteractiveGeospatialMap({
       bounds.extend([item.latitude, item.longitude]);
     });
 
-    if (bounds.isValid()) {
+    if (drawMode === "NONE" && bounds.isValid()) {
       map.fitBounds(bounds, { padding: [32, 32], maxZoom: 12 });
     }
-  }, [listings, activeId, onSelect]);
+  }, [listings, activeId, onSelect, drawMode]);
+
+  // Render Radius circle or Polygon boundary overlay
+  useEffect(() => {
+    const layer = overlayLayerRef.current;
+    if (!layer) return;
+    layer.clearLayers();
+
+    if (drawMode === "RADIUS" && radiusCenter) {
+      L.circle([radiusCenter.lat, radiusCenter.lng], {
+        radius: radiusKm * 1000,
+        color: "#38bdf8",
+        weight: 2,
+        fillColor: "#0284c7",
+        fillOpacity: 0.18,
+      }).addTo(layer);
+      L.circleMarker([radiusCenter.lat, radiusCenter.lng], {
+        radius: 5,
+        color: "#ffffff",
+        weight: 2,
+        fillColor: "#38bdf8",
+        fillOpacity: 1,
+      }).addTo(layer);
+    } else if (drawMode === "POLYGON" && polygonPoints.length > 0) {
+      polygonPoints.forEach((pt) => {
+        L.circleMarker([pt.lat, pt.lng], {
+          radius: 4,
+          color: "#ffffff",
+          weight: 2,
+          fillColor: "#f59e0b",
+          fillOpacity: 1,
+        }).addTo(layer);
+      });
+      if (polygonPoints.length >= 2) {
+        const latLngs = polygonPoints.map((p) => [p.lat, p.lng] as [number, number]);
+        if (polygonPoints.length >= 3) {
+          L.polygon(latLngs, {
+            color: "#f59e0b",
+            weight: 2,
+            fillColor: "#f59e0b",
+            fillOpacity: 0.18,
+          }).addTo(layer);
+        } else {
+          L.polyline(latLngs, { color: "#f59e0b", weight: 2, dashArray: "5,5" }).addTo(layer);
+        }
+      }
+    }
+  }, [drawMode, radiusCenter, radiusKm, polygonPoints]);
 
   return (
     <div
       ref={containerRef}
-      className="h-72 w-full overflow-hidden rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-base)]"
+      className={`h-72 w-full overflow-hidden rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-base)] ${
+        drawMode !== "NONE" ? "cursor-crosshair" : ""
+      }`}
       aria-label="Interactive Geospatial Map"
     />
   );

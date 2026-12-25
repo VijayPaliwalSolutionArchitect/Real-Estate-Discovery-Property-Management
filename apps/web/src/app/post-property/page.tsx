@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ShieldAlert, CheckCircle2, Sparkles, ArrowRight, Loader2, ShieldCheck } from "lucide-react";
+import { ShieldAlert, CheckCircle2, Sparkles, ArrowRight, Loader2, ShieldCheck, UploadCloud, Trash2, Lock } from "lucide-react";
 import { evaluateFairHousingCopy, type AreaBasis, type ListingIntent } from "@/lib/domain";
 import { FuturisticFieldError } from "@/components/FuturisticFieldError";
+import { MAX_GALLERY_PHOTOS, validateAndStripExif, type StrippedPhoto } from "@/lib/exif-stripper";
 
 type FieldKey = "price" | "areaSqFt" | "city" | "locality" | "title" | "description";
 
@@ -24,6 +25,9 @@ export default function PostPropertyPage() {
   const [bedrooms, setBedrooms] = useState("2");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [photos, setPhotos] = useState<StrippedPhoto[]>([]);
+  const [mediaError, setMediaError] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState<string | null>(null);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
@@ -73,6 +77,29 @@ export default function PostPropertyPage() {
     }
   }
 
+  async function handleFiles(fileList: FileList | null) {
+    if (!fileList || fileList.length === 0) return;
+    setMediaError(null);
+    const remaining = MAX_GALLERY_PHOTOS - photos.length;
+    if (remaining <= 0) {
+      setMediaError(`Maximum ${MAX_GALLERY_PHOTOS} photos allowed per listing.`);
+      return;
+    }
+
+    const incoming = Array.from(fileList).slice(0, remaining);
+    const processed: StrippedPhoto[] = [];
+    for (const file of incoming) {
+      try {
+        processed.push(await validateAndStripExif(file));
+      } catch (err) {
+        setMediaError(err instanceof Error ? err.message : "Invalid image file.");
+      }
+    }
+    if (processed.length > 0) {
+      setPhotos((prev) => [...prev, ...processed]);
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitMessage(null);
@@ -115,6 +142,7 @@ export default function PostPropertyPage() {
           bedrooms: Number(bedrooms),
           title: title.trim(),
           description: description.trim(),
+          imageUrl: photos[0]?.dataUrl,
         }),
       });
 
@@ -131,6 +159,7 @@ export default function PostPropertyPage() {
       setSubmitMessage(`Submitted (${data.id}) — Status: ${data.status}. Added to live catalog for verification.`);
       setTitle("");
       setDescription("");
+      setPhotos([]);
       setFieldErrors({});
     } catch {
       setErrorReasons(["Network error while contacting listing service. Please retry."]);
@@ -348,6 +377,89 @@ export default function PostPropertyPage() {
               }`}
             />
             <FuturisticFieldError message={fieldErrors.description} id="err-description" />
+          </div>
+
+          {/* Photo Upload Dropzone with Client-Side EXIF GPS Stripping (MED-02) */}
+          <div>
+            <div className="flex items-center justify-between">
+              <label htmlFor="post-photos" className="block text-sm font-medium text-[var(--text-primary)]">
+                Property Photos (EXIF GPS Auto-Stripped)
+              </label>
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent-teal)]">
+                <Lock className="h-3 w-3" aria-hidden="true" />
+                {photos.length}/{MAX_GALLERY_PHOTOS} · JPEG/PNG/WebP ≤ 5 MB
+              </span>
+            </div>
+
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setIsDragging(false);
+                handleFiles(e.dataTransfer.files);
+              }}
+              className={`mt-1.5 flex flex-col items-center justify-center rounded-xl border-2 border-dashed p-5 text-center transition ${
+                isDragging
+                  ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/10"
+                  : "border-[var(--border-subtle)] bg-[var(--surface-base)] hover:border-[var(--brand-primary)]/60"
+              }`}
+            >
+              <UploadCloud className="h-6 w-6 text-[var(--brand-primary)]" aria-hidden="true" />
+              <p className="mt-2 text-xs font-medium text-[var(--text-primary)]">
+                Drag &amp; drop property photos here, or{" "}
+                <label htmlFor="post-photos" className="cursor-pointer font-semibold text-[var(--brand-primary)] underline underline-offset-2">
+                  browse files
+                </label>
+              </p>
+              <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+                Canvas re-encoding removes GPS coordinates &amp; device EXIF tags before upload.
+              </p>
+              <input
+                id="post-photos"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                onChange={(e) => handleFiles(e.target.files)}
+                className="sr-only"
+              />
+            </div>
+
+            <FuturisticFieldError message={mediaError} id="err-media" />
+
+            {photos.length > 0 && (
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {photos.map((photo) => (
+                  <div
+                    key={photo.id}
+                    className="group relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-base)]"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={photo.dataUrl}
+                      alt={photo.fileName}
+                      className="h-24 w-full object-cover"
+                    />
+                    <div className="flex items-center justify-between gap-1 px-2 py-1.5 text-[10px] text-[var(--text-muted)]">
+                      <span className="truncate font-mono-tabular">
+                        {photo.width}×{photo.height} · EXIF Stripped
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setPhotos((prev) => prev.filter((p) => p.id !== photo.id))}
+                        aria-label={`Remove ${photo.fileName}`}
+                        className="cursor-pointer rounded p-0.5 text-[var(--text-muted)] hover:text-rose-500"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {(!fairHousingCheck.allowed || errorReasons.length > 0) && (
