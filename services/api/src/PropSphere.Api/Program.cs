@@ -98,7 +98,16 @@ app.Use(async (ctx, next) =>
     await next();
 });
 
+app.MapGet("/", () => Results.Ok(new
+{
+    service = "PropSphere.Api",
+    status = "ok",
+    health = "/healthz",
+    listings = "/api/v1/listings",
+    swagger = "/swagger"
+}));
 app.MapHealthChecks("/healthz");
+app.MapHealthChecks("/health");
 app.MapListingsEndpoints();
 app.MapLeadsAndTrustEndpoints();
 app.MapMediaEndpoints();
