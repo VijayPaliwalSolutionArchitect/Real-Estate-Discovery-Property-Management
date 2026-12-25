@@ -26,10 +26,25 @@ export function ListingCard({ listing }: ListingCardProps) {
     <motion.article
       whileHover={reduce ? undefined : { y: -3 }}
       transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-      className="card-interactive group flex flex-col justify-between rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-5"
+      className="card-interactive group flex flex-col justify-between overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-raised)]"
     >
       <div>
-        <div className="mb-3 flex flex-wrap items-center gap-2">
+        {listing.imageUrl && (
+          <Link href={`/listings/${listing.id}`} className="relative block h-44 w-full overflow-hidden bg-[var(--surface-base)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={listing.imageUrl}
+              alt={`${listing.title} in ${listing.locality}, ${listing.city}`}
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+            <span className="absolute bottom-2.5 left-2.5 rounded-[6px] bg-black/70 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-xs">
+              {listing.unitKind ?? listing.intent}{listing.country ? ` · ${listing.country}` : ""}
+            </span>
+          </Link>
+        )}
+
+        <div className="p-5 pb-0">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
           <Badge variant="default">
             {listing.intent === "LEASE_COMMERCIAL" ? "Commercial" : listing.intent}
           </Badge>
@@ -74,9 +89,10 @@ export function ListingCard({ listing }: ListingCardProps) {
         </p>
 
         <p className="mt-3 line-clamp-2 text-sm text-[var(--text-muted)]">{listing.description}</p>
+        </div>
       </div>
 
-      <div className="mt-5 border-t border-[var(--border-subtle)] pt-4">
+      <div className="mt-5 border-t border-[var(--border-subtle)] p-5 pt-4">
         <div className="flex items-baseline justify-between gap-2">
           <span className="font-mono-tabular text-xl font-bold text-[var(--text-primary)]">
             {formattedPrice}

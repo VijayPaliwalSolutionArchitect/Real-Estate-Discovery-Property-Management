@@ -35,11 +35,11 @@
 }
 
 [data-theme="light"] {
-  --surface-base: #0f0b0a;
-  --surface-raised: #1a1311;
-  --surface-raised-2: #251b18;
-  --surface-glass: rgba(15, 11, 10, 0.84);
-  --surface-scrim: rgba(15, 11, 10, 0.9);
+  --surface-base: #160e0b;
+  --surface-raised: #231712;
+  --surface-raised-2: #2f1f18;
+  --surface-glass: rgba(22, 14, 11, 0.86);
+  --surface-scrim: rgba(22, 14, 11, 0.92);
   --brand-primary: #ff8a3d;
   --accent-teal: #ffb547;
   --accent-warm: #ff5f6d;
@@ -47,22 +47,24 @@
   --state-warn: #ffb547;
   --state-danger: #ff5f6d;
   --text-primary: #f8efe3;
-  --text-muted: #bfae9c;
-  --border-subtle: rgba(255, 232, 205, 0.13);
-  --fx-glow: rgba(255, 138, 61, 0.24);
+  --text-muted: #c9b5a0;
+  --border-subtle: rgba(255, 195, 130, 0.2);
+  --fx-glow: rgba(255, 138, 61, 0.28);
   --fx-ring-1: #ffb547;
   --fx-ring-2: #ff5f6d;
   --btn-text: #1a0f0a;
   --btn-grad: linear-gradient(95deg, #ff5f6d, #ff8a3d 55%, #ffb547);
-  --btn-shadow: 0 10px 30px -10px rgba(255, 138, 61, 0.5);
-  --hero-grad: radial-gradient(62% 55% at 85% 10%, rgba(255, 95, 109, 0.28), transparent 70%),
-    radial-gradient(50% 45% at 5% 85%, rgba(180, 108, 255, 0.18), transparent 70%),
-    radial-gradient(45% 40% at 80% 95%, rgba(255, 138, 61, 0.22), transparent 70%);
+  --btn-shadow: 0 10px 30px -10px rgba(255, 138, 61, 0.55);
+  --hero-grad: radial-gradient(62% 55% at 85% 10%, rgba(255, 95, 109, 0.34), transparent 70%),
+    radial-gradient(50% 45% at 5% 85%, rgba(180, 108, 255, 0.22), transparent 70%),
+    radial-gradient(45% 40% at 80% 95%, rgba(255, 138, 61, 0.28), transparent 70%);
   color-scheme: dark;
 }
 
 body {
   background-color: var(--surface-base);
+  background-image: var(--hero-grad);
+  background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
