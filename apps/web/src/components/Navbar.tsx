@@ -12,8 +12,8 @@ import {
   LogOut,
   Menu,
   X,
-  Sun,
-  Moon,
+  Droplet,
+  Flame,
   Heart,
   ChevronDown,
   Compass,
@@ -196,7 +196,7 @@ export function Navbar() {
             </select>
           </div>
 
-          {/* Dual Theme Radio Toggle (Dark default / Light) */}
+          {/* Dual Theme Radio Toggle (Azure Blue / Warm Amber) */}
           <div
             role="radiogroup"
             aria-label="Color theme"
@@ -206,29 +206,33 @@ export function Navbar() {
               type="button"
               role="radio"
               aria-checked={theme === "dark"}
-              aria-label="Dark theme"
+              aria-label="Azure Blue theme"
+              title="Azure Blue Theme"
               onClick={() => setTheme("dark")}
               className={`inline-flex h-7 cursor-pointer items-center gap-1 rounded-[6px] px-2 text-xs font-semibold transition-colors ${
                 theme === "dark"
-                  ? "bg-[var(--surface-raised)] text-[var(--brand-primary)] shadow-xs"
-                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  ? "bg-[var(--surface-raised)] text-sky-400 shadow-xs"
+                  : "text-[var(--text-muted)] hover:text-sky-400"
               }`}
             >
-              <Moon className="size-3.5" aria-hidden="true" />
+              <Droplet className="size-3.5 fill-sky-400/30 text-sky-400" aria-hidden="true" />
+              <span className="hidden xl:inline">Blue</span>
             </button>
             <button
               type="button"
               role="radio"
               aria-checked={theme === "light"}
-              aria-label="Light theme"
+              aria-label="Amber theme"
+              title="Amber Theme"
               onClick={() => setTheme("light")}
               className={`inline-flex h-7 cursor-pointer items-center gap-1 rounded-[6px] px-2 text-xs font-semibold transition-colors ${
                 theme === "light"
-                  ? "bg-[var(--surface-raised)] text-[var(--text-primary)] shadow-xs"
-                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  ? "bg-[var(--surface-raised)] text-amber-400 shadow-xs"
+                  : "text-[var(--text-muted)] hover:text-amber-400"
               }`}
             >
-              <Sun className="size-3.5" aria-hidden="true" />
+              <Flame className="size-3.5 fill-amber-400/30 text-amber-400" aria-hidden="true" />
+              <span className="hidden xl:inline">Amber</span>
             </button>
           </div>
 
