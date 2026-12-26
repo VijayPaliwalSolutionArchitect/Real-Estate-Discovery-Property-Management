@@ -35,6 +35,17 @@ export const metadata: Metadata = {
     icon: "/favicon.ico",
     apple: "/brand/logo.png",
   },
+  openGraph: {
+    title: "PropSphere AI — Intelligent Property Ecosystem",
+    description:
+      "Verified property marketplace and property management operating system. Evidence-backed listings, transparent carpet area, and fair-housing compliance.",
+    images: [{ url: "/brand/og-cover.png", width: 1200, height: 630, alt: "PropSphere AI" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "PropSphere AI — Intelligent Property Ecosystem",
+    images: ["/brand/og-cover.png"],
+  },
 };
 
 export default function RootLayout({
