@@ -162,7 +162,7 @@ export default function HomePage() {
                 <Badge variant="brand">Live Rules</Badge>
               </div>
 
-              <HeroDeviceShowcase />
+              <HeroDeviceShowcase listings={verifiedListings} />
 
               <div className="mt-4 grid grid-cols-2 gap-3">
                 <div className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-base)] p-3.5">
