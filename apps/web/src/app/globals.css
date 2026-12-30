@@ -2,35 +2,40 @@
 
 /**
  * PropSphere AI Design System Tokens (§7.1, UX-01..04)
- * - Dark Theme (Default): Azure Blue (#050d1a / #0d2040 / #2da0ff / #50e6ff)
- * - Light Theme: Warm Amber / Paper (#fdf8f2 / #ffffff / #d95d16 / #ffb547)
- * Includes .fx pointer-tracking spotlight + gradient border mask from reference design.
+ * - Default Theme: Prism RGB (Obsidian #0b0c10 / #13151b + Red #ff4d6d / Emerald #10d990 / Electric Blue #3b9eff)
+ * - Second Theme: Warm Amber (#160e0b / #231712 + #ff8a3d / #ffb547 / #ff5f6d)
+ * Includes .fx-card pointer-tracking spotlight + masked gradient border.
  */
 :root,
 [data-theme="dark"],
 .dark {
-  --surface-base: #050d1a;
-  --surface-raised: #0d2040;
-  --surface-raised-2: #102a52;
-  --surface-glass: rgba(5, 13, 26, 0.78);
-  --surface-scrim: rgba(5, 13, 26, 0.88);
-  --brand-primary: #2da0ff;
-  --accent-teal: #50e6ff;
-  --accent-warm: #6d8bff;
-  --state-success: #3ddc97;
+  --surface-base: #0b0c10;
+  --surface-raised: #13151b;
+  --surface-raised-2: #1b1e27;
+  --surface-glass: rgba(11, 12, 16, 0.84);
+  --surface-scrim: rgba(11, 12, 16, 0.92);
+  --brand-primary: #3b9eff;
+  --accent-teal: #10d990;
+  --accent-warm: #ff4d6d;
+  --rgb-red: #ff4d6d;
+  --rgb-green: #10d990;
+  --rgb-blue: #3b9eff;
+  --state-success: #10d990;
   --state-warn: #ffb547;
-  --state-danger: #ff6b6b;
-  --text-primary: #e8f3ff;
-  --text-muted: #8fa8c4;
-  --border-subtle: rgba(110, 175, 255, 0.18);
-  --fx-glow: rgba(80, 230, 255, 0.22);
-  --fx-ring-1: #50e6ff;
-  --fx-ring-2: #2da0ff;
-  --btn-text: #031325;
-  --btn-grad: linear-gradient(100deg, #50e6ff, #2da0ff);
-  --btn-shadow: 0 10px 34px -10px rgba(45, 160, 255, 0.75);
-  --hero-grad: radial-gradient(70% 55% at 80% 20%, rgba(0, 120, 212, 0.35), transparent 70%),
-    radial-gradient(50% 40% at 0% 100%, rgba(80, 230, 255, 0.12), transparent 70%);
+  --state-danger: #ff4d6d;
+  --text-primary: #f4f6fb;
+  --text-muted: #9aa3b8;
+  --border-subtle: rgba(148, 163, 194, 0.18);
+  --fx-glow: rgba(59, 158, 255, 0.22);
+  --fx-ring-1: #ff4d6d;
+  --fx-ring-2: #10d990;
+  --fx-ring-3: #3b9eff;
+  --btn-text: #07080b;
+  --btn-grad: linear-gradient(95deg, #ff4d6d 0%, #10d990 50%, #3b9eff 100%);
+  --btn-shadow: 0 10px 30px -10px rgba(59, 158, 255, 0.45), 0 4px 18px -6px rgba(255, 77, 109, 0.3);
+  --hero-grad: radial-gradient(58% 50% at 15% 15%, rgba(255, 77, 109, 0.16), transparent 68%),
+    radial-gradient(55% 48% at 85% 20%, rgba(16, 217, 144, 0.15), transparent 68%),
+    radial-gradient(52% 45% at 55% 90%, rgba(59, 158, 255, 0.18), transparent 70%);
   color-scheme: dark;
 }
 
@@ -80,9 +85,10 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Signature Azure / Amber gradient display text */
-.az-grad {
-  background: linear-gradient(95deg, var(--fx-ring-1), var(--fx-ring-2) 55%, var(--accent-warm));
+/* Signature Prism RGB / Amber gradient display text */
+.az-grad,
+.prism-grad {
+  background: linear-gradient(95deg, var(--fx-ring-1), var(--fx-ring-2) 50%, var(--fx-ring-3, var(--accent-warm)));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -124,7 +130,7 @@ body {
   inset: 0;
   border-radius: inherit;
   padding: 1.5px;
-  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), var(--fx-ring-1), var(--fx-ring-2) 45%, transparent 70%);
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--fx-ring-1), var(--fx-ring-2) 38%, var(--fx-ring-3, var(--accent-warm)) 65%, transparent 78%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);

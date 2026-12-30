@@ -12,7 +12,7 @@ import {
   LogOut,
   Menu,
   X,
-  Droplet,
+  Palette,
   Flame,
   Heart,
   ChevronDown,
@@ -196,7 +196,7 @@ export function Navbar() {
             </select>
           </div>
 
-          {/* Dual Theme Radio Toggle (Azure Blue / Warm Amber) */}
+          {/* Dual Theme Radio Toggle (Prism RGB / Warm Amber) */}
           <div
             role="radiogroup"
             aria-label="Color theme"
@@ -206,17 +206,17 @@ export function Navbar() {
               type="button"
               role="radio"
               aria-checked={theme === "dark"}
-              aria-label="Azure Blue theme"
-              title="Azure Blue Theme"
+              aria-label="Prism RGB theme"
+              title="Prism RGB Theme"
               onClick={() => setTheme("dark")}
               className={`inline-flex h-7 cursor-pointer items-center gap-1 rounded-[6px] px-2 text-xs font-semibold transition-colors ${
                 theme === "dark"
-                  ? "bg-[var(--surface-raised)] text-sky-400 shadow-xs"
-                  : "text-[var(--text-muted)] hover:text-sky-400"
+                  ? "bg-[var(--surface-raised)] text-[var(--text-primary)] shadow-xs ring-1 ring-[#3b9eff]/35"
+                  : "text-[var(--text-muted)] hover:text-[#10d990]"
               }`}
             >
-              <Droplet className="size-3.5 fill-sky-400/30 text-sky-400" aria-hidden="true" />
-              <span className="hidden xl:inline">Blue</span>
+              <Palette className="size-3.5 text-[#10d990]" aria-hidden="true" />
+              <span className="hidden xl:inline prism-grad font-bold">RGB</span>
             </button>
             <button
               type="button"
