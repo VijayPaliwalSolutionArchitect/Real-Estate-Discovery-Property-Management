@@ -1,8 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { MessageSquare, X, Send, ShieldAlert, Maximize2, Minimize2, FileText } from "lucide-react";
+import {
+  MessageSquare,
+  X,
+  Send,
+  ShieldAlert,
+  Maximize2,
+  Minimize2,
+  FileText,
+  Mic,
+  MicOff,
+  Loader2,
+} from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { formatListingPrice, type AreaBasis } from "@/lib/domain";
 
@@ -32,33 +43,54 @@ interface ChatMessage {
 }
 
 const QUICK_PROMPTS = [
+  "How many properties do we have?",
   "2 BHK in Indiranagar",
   "Dubai Marina apartments",
   "What is my lease notice period?",
 ];
 
+interface SpeechRecognitionInstance {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((ev: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
 /**
  * Bottom-docked 3-State Agentic AI RAG Copilot (§4.4, AI-01..07):
- * Collapsed Pill -> Compact Chat -> Expanded Split Drawer, with inline property cards & citations.
+ * Collapsed Pill -> Compact Chat -> Expanded Split Drawer, with:
+ * - Web Speech API Voice Input (Microphone button)
+ * - Inventory-aware RAG answers & inline property cards
+ * - Lease citations & Anti-Steering guardrails
  */
 export function CopilotDrawer() {
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [voiceNote, setVoiceNote] = useState<string | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
-      text: "Ask me to search verified listings by locality, budget, or carpet area—or ask about your lease clauses.",
+      text: "Ask by text or voice to search verified listings by locality, BHK, or catalog totals—or ask about your lease clauses.",
     },
   ]);
 
   async function submitQuery(query: string) {
     const trimmed = query.trim();
-    if (!trimmed) return;
+    if (!trimmed || loading) return;
 
     setMessages((prev) => [...prev, { role: "user", text: trimmed }]);
     setInput("");
+    setVoiceNote(null);
+    setLoading(true);
 
     try {
       const res = await fetch("/api/bff/copilot", {
@@ -82,7 +114,57 @@ export function CopilotDrawer() {
         ...prev,
         { role: "assistant", text: "Copilot request failed. Please retry." },
       ]);
+    } finally {
+      setLoading(false);
     }
+  }
+
+  function toggleVoiceInput() {
+    if (listening && recognitionRef.current) {
+      recognitionRef.current.stop();
+      setListening(false);
+      return;
+    }
+
+    const win = window as unknown as {
+      SpeechRecognition?: new () => SpeechRecognitionInstance;
+      webkitSpeechRecognition?: new () => SpeechRecognitionInstance;
+    };
+    const SpeechRec = win.SpeechRecognition ?? win.webkitSpeechRecognition;
+
+    if (!SpeechRec) {
+      setVoiceNote("Voice input is not supported in this browser. Try Chrome or Edge.");
+      return;
+    }
+
+    setVoiceNote(null);
+    const rec = new SpeechRec();
+    rec.lang = "en-IN";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+
+    rec.onresult = (event) => {
+      const transcript = event.results?.[0]?.[0]?.transcript?.trim() ?? "";
+      if (transcript) {
+        setInput(transcript);
+        submitQuery(transcript);
+      }
+    };
+    rec.onerror = (event) => {
+      setVoiceNote(
+        event.error === "not-allowed"
+          ? "Microphone permission denied. Allow mic access in browser settings."
+          : `Voice error: ${event.error}`
+      );
+      setListening(false);
+    };
+    rec.onend = () => {
+      setListening(false);
+    };
+
+    recognitionRef.current = rec;
+    setListening(true);
+    rec.start();
   }
 
   if (!open) {
@@ -127,7 +209,11 @@ export function CopilotDrawer() {
           </button>
           <button
             type="button"
-            onClick={() => setOpen(false)}
+            onClick={() => {
+              recognitionRef.current?.stop();
+              setListening(false);
+              setOpen(false);
+            }}
             aria-label="Close Copilot"
             className="cursor-pointer rounded-[6px] p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
           >
@@ -168,7 +254,7 @@ export function CopilotDrawer() {
                 Anti-Steering Guardrail (AI-06)
               </div>
             )}
-            <p>{m.text}</p>
+            <p className="whitespace-pre-line">{m.text}</p>
 
             {/* Inline Mini-Property Cards */}
             {m.cards && m.cards.length > 0 && (
@@ -208,27 +294,58 @@ export function CopilotDrawer() {
             )}
           </div>
         ))}
+
+        {loading && (
+          <div className="mr-4 inline-flex items-center gap-2 rounded-[10px] bg-[var(--surface-base)] px-3 py-2 text-xs text-[var(--text-muted)]">
+            <Loader2 className="size-3.5 animate-spin text-[var(--brand-primary)]" aria-hidden="true" />
+            Searching verified catalog...
+          </div>
+        )}
       </div>
+
+      {voiceNote && (
+        <div role="status" className="border-t border-[var(--border-subtle)] bg-rose-500/10 px-3 py-1.5 text-[11px] text-rose-400">
+          {voiceNote}
+        </div>
+      )}
 
       <form
         onSubmit={(e) => {
           e.preventDefault();
           submitQuery(input);
         }}
-        className="flex gap-2 border-t border-[var(--border-subtle)] p-3"
+        className="flex items-center gap-2 border-t border-[var(--border-subtle)] p-3"
       >
         <input
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Search 2 BHK near metro or ask about lease..."
+          placeholder={listening ? "Listening... speak now" : "Search 2 BHK near metro or ask about lease..."}
           aria-label="Ask Copilot"
-          className="h-9 flex-1 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-base)] px-3 text-sm text-[var(--text-primary)]"
+          className={`h-9 flex-1 rounded-[6px] border bg-[var(--surface-base)] px-3 text-sm text-[var(--text-primary)] outline-none transition ${
+            listening
+              ? "border-rose-500 ring-2 ring-rose-500/30"
+              : "border-[var(--border-subtle)] focus:border-[var(--brand-primary)]"
+          }`}
         />
         <button
+          type="button"
+          onClick={toggleVoiceInput}
+          aria-label={listening ? "Stop voice input" : "Start voice input"}
+          title={listening ? "Stop listening" : "Speak your query"}
+          className={`inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[6px] border transition ${
+            listening
+              ? "animate-pulse border-rose-500 bg-rose-500/20 text-rose-400"
+              : "border-[var(--border-subtle)] bg-[var(--surface-base)] text-[var(--text-muted)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
+          }`}
+        >
+          {listening ? <MicOff className="h-4 w-4" aria-hidden="true" /> : <Mic className="h-4 w-4" aria-hidden="true" />}
+        </button>
+        <button
           type="submit"
+          disabled={loading}
           aria-label="Send message"
-          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[6px] bg-[var(--brand-primary)] text-white"
+          className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[6px] bg-[var(--brand-primary)] text-white disabled:opacity-50"
         >
           <Send className="h-4 w-4" aria-hidden="true" />
         </button>
