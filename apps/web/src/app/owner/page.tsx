@@ -69,7 +69,7 @@ export default function OwnerPortalPage() {
                   <td className="py-3 pr-4 font-mono-tabular">₹{s.tds.toLocaleString("en-IN")}</td>
                   <td className="py-3 pr-4 font-mono-tabular font-semibold">₹{s.net.toLocaleString("en-IN")}</td>
                   <td className="py-3">
-                    <span className="inline-flex items-center gap-1 rounded-[6px] bg-[#E6F4EE] px-2 py-0.5 text-xs font-semibold text-[#177245]">
+                    <span className="inline-flex items-center gap-1 rounded-[6px] tone-success px-2 py-0.5 text-xs font-semibold">
                       <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                       {s.status}
                     </span>

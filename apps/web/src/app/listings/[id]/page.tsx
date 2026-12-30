@@ -56,7 +56,7 @@ export default async function ListingDetailPage({ params }: PdpProps) {
                 {listing.intent}
               </span>
               {listing.isVerified && (
-                <span className="inline-flex items-center gap-1 rounded-[6px] bg-[#E6F4EE] px-2.5 py-1 text-xs font-semibold text-[#177245]">
+                <span className="inline-flex items-center gap-1 rounded-[6px] tone-success px-2.5 py-1 text-xs font-semibold">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   {listing.verificationLevel}
                 </span>
@@ -67,7 +67,7 @@ export default async function ListingDetailPage({ params }: PdpProps) {
                 </span>
               )}
               {listing.isAiStagedMedia && (
-                <span className="inline-flex items-center gap-1 rounded-[6px] bg-[#FEF3C7] px-2.5 py-1 text-xs font-medium text-[#8A5A12]">
+                <span className="inline-flex items-center gap-1 rounded-[6px] tone-warn px-2.5 py-1 text-xs font-medium">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   AI-Staged Photos Present (Original Retained for Ops)
                 </span>

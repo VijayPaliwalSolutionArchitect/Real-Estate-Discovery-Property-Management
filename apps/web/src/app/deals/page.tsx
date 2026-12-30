@@ -98,7 +98,7 @@ export default function DealsAndFinancePage() {
           <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-base)] p-4 text-sm">
             <div className="flex items-center justify-between">
               <span className="font-medium text-[var(--text-primary)]">Koramangala 3 BHK (lst-1002)</span>
-              <span className="rounded-[6px] bg-[#E6F4EE] px-2 py-0.5 text-xs font-semibold text-[#177245]">
+              <span className="rounded-[6px] tone-success px-2 py-0.5 text-xs font-semibold">
                 COUNTERED
               </span>
             </div>

@@ -148,7 +148,7 @@ export function VisitSchedulerWidget() {
         Confirm {mode === "VIDEO" ? "Video" : "Site"} Visit
       </button>
       {booked && (
-        <div role="status" className="mt-2 flex items-center gap-1.5 rounded-[6px] bg-[#E6F4EE] p-2 text-xs font-medium text-[#177245]">
+        <div role="status" className="mt-2 flex items-center gap-1.5 rounded-[6px] tone-success p-2 text-xs font-medium">
           <CheckCircle2 className="size-3.5 shrink-0" />
           <span>Confirmed {mode} slot: {slot}</span>
         </div>

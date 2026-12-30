@@ -85,6 +85,28 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Symmetrical Theme-Aware Semantic Status Surfaces (Prism RGB & Amber) */
+.tone-brand {
+  background-color: color-mix(in srgb, var(--brand-primary) 16%, transparent);
+  color: var(--brand-primary);
+  border: 1px solid color-mix(in srgb, var(--brand-primary) 38%, transparent);
+}
+.tone-success {
+  background-color: color-mix(in srgb, var(--state-success) 14%, transparent);
+  color: var(--state-success);
+  border: 1px solid color-mix(in srgb, var(--state-success) 35%, transparent);
+}
+.tone-warn {
+  background-color: color-mix(in srgb, var(--state-warn) 14%, transparent);
+  color: var(--state-warn);
+  border: 1px solid color-mix(in srgb, var(--state-warn) 35%, transparent);
+}
+.tone-danger {
+  background-color: color-mix(in srgb, var(--state-danger) 14%, transparent);
+  color: var(--state-danger);
+  border: 1px solid color-mix(in srgb, var(--state-danger) 35%, transparent);
+}
+
 /* Signature Prism RGB / Amber gradient display text */
 .az-grad,
 .prism-grad {

@@ -103,7 +103,7 @@ export default function PmsConsolePage() {
                   <td className="py-3 pr-4 font-mono-tabular text-[var(--text-primary)]">₹{l.rent.toLocaleString("en-IN")}</td>
                   <td className="py-3 pr-4 font-mono-tabular text-xs text-[var(--text-muted)]">{l.nextDue}</td>
                   <td className="py-3">
-                    <span className="inline-flex items-center gap-1 rounded-[6px] bg-[#E6F4EE] px-2 py-0.5 text-xs font-semibold text-[#177245]">
+                    <span className="inline-flex items-center gap-1 rounded-[6px] tone-success px-2 py-0.5 text-xs font-semibold">
                       <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                       {l.ledgerStatus}
                     </span>

@@ -176,7 +176,8 @@ export default function PostPropertyPage() {
     "border-rose-500/80 ring-2 ring-rose-500/20 shadow-[0_0_20px_-4px_rgba(244,63,94,0.35)] focus:border-rose-400 focus:ring-rose-500/30";
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-3xl">
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -527,6 +528,7 @@ export default function PostPropertyPage() {
           </button>
         </form>
       </motion.div>
+      </div>
     </div>
   );
 }

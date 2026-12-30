@@ -199,7 +199,7 @@ export default function AdminCommandCenterPage() {
       </div>
 
       {statusMsg && (
-        <div role="status" className="mt-4 flex items-center gap-2 rounded-[10px] bg-[#E6F4EE] px-4 py-2.5 text-xs font-semibold text-[#177245]">
+        <div role="status" className="mt-4 flex items-center gap-2 rounded-[10px] tone-success px-4 py-2.5 text-xs font-semibold">
           <CheckCircle2 className="size-4" aria-hidden="true" />
           <span>{statusMsg}</span>
         </div>

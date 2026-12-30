@@ -244,7 +244,7 @@ export function CopilotDrawer() {
               m.role === "user"
                 ? "ml-8 bg-[var(--brand-primary)] text-white"
                 : m.refused
-                ? "mr-6 border border-[var(--state-danger)] bg-[#FEF2F2] text-[#B42318]"
+                ? "mr-6 tone-danger"
                 : "mr-4 bg-[var(--surface-base)] text-[var(--text-primary)]"
             }`}
           >

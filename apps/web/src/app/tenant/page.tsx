@@ -83,7 +83,7 @@ export default function TenantPortalPage() {
                 role="switch"
                 aria-checked={autopay}
                 onClick={() => setAutopay((v) => !v)}
-                className={`cursor-pointer rounded-[999px] px-2.5 py-0.5 font-bold ${autopay ? "bg-[#E6F4EE] text-[#177245]" : "bg-[var(--surface-raised)] text-[var(--text-muted)]"}`}
+                className={`cursor-pointer rounded-[999px] px-2.5 py-0.5 font-bold ${autopay ? "tone-success" : "border border-[var(--border-subtle)] bg-[var(--surface-raised)] text-[var(--text-muted)]"}`}
               >
                 {autopay ? "ON" : "OFF"}
               </button>
@@ -94,7 +94,7 @@ export default function TenantPortalPage() {
                 Pay ₹47,500 Now (UPI / Card)
               </Button>
             ) : (
-              <div className="mt-4 flex items-center justify-between rounded-[10px] bg-[#E6F4EE] p-3 text-xs font-semibold text-[#177245]">
+              <div className="mt-4 flex items-center justify-between rounded-[10px] tone-success p-3 text-xs font-semibold">
                 <span className="flex items-center gap-1.5">
                   <CheckCircle2 className="size-4" /> Payment Recorded · Ledger Balanced
                 </span>

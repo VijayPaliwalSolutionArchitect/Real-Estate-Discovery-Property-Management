@@ -208,14 +208,14 @@ export default function LoginPage() {
             )}
 
             {error && (
-              <div role="alert" className="flex items-center gap-2 rounded-[8px] bg-[#FEF2F2] p-3 text-xs font-medium text-[#B42318]">
+              <div role="alert" className="flex items-center gap-2 rounded-[8px] tone-danger p-3 text-xs font-medium">
                 <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
                 <span>{error}</span>
               </div>
             )}
 
             {success && (
-              <div role="status" className="flex items-center gap-2 rounded-[8px] bg-[#E6F4EE] p-3 text-xs font-medium text-[#177245]">
+              <div role="status" className="flex items-center gap-2 rounded-[8px] tone-success p-3 text-xs font-medium">
                 <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
                 <span>{success}</span>
               </div>

@@ -60,6 +60,14 @@ export default function RootLayout({
       className={`dark ${plusJakarta.variable} ${inter.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('ps_theme')==='light'?'light':'dark';document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.toggle('dark',t==='dark');}catch(e){}",
+          }}
+        />
+      </head>
       <body className="min-h-screen flex flex-col overflow-x-clip">
         <AuthProvider>
           <ThemeProvider>
