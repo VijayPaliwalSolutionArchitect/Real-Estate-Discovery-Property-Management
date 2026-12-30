@@ -1,0 +1,62 @@
+{
+  "description": "PropSphere AI Copilot Golden-Set Q&A. Add or edit entries freely — the Copilot checks this set before falling back to search or LLM synthesis. Never put real personal data, API keys, card numbers, or Aadhaar numbers here.",
+  "updatedAt": "2026-12-30",
+  "entries": [
+    {
+      "id": "gs-001",
+      "category": "Lease Policy",
+      "question": "What is my lease notice period?",
+      "keywords": ["lease", "notice period", "lock-in"],
+      "expectedAnswer": "Per the standard active Lease Agreement (prop-501), the notice period is 30 days after completing the 6-month lock-in period.",
+      "citation": "Active Lease Agreement · Clause 8.2"
+    },
+    {
+      "id": "gs-002",
+      "category": "Society Rules",
+      "question": "Are pets allowed in the apartment?",
+      "keywords": ["pet", "pets", "dog", "cat", "animal"],
+      "expectedAnswer": "Pets are permitted in verified residential societies subject to prior society registration and common-area guidelines.",
+      "citation": "Society Bye-Laws v2.4 · Section 4.1"
+    },
+    {
+      "id": "gs-003",
+      "category": "Verification",
+      "question": "How does property verification work?",
+      "keywords": ["verification work", "how verified", "site verified", "badge expire"],
+      "expectedAnswer": "Every verified badge requires ownership or physical site evidence reviewed by Ops. Rental badges auto-expire in 14 days and sale badges in 30 days unless re-confirmed.",
+      "citation": "Trust & Verification Policy · TRUST-03"
+    },
+    {
+      "id": "gs-004",
+      "category": "Area Basis",
+      "question": "What is the difference between carpet area and super built-up area?",
+      "keywords": ["carpet area", "super built-up", "built-up", "loading"],
+      "expectedAnswer": "Carpet area (RERA) is the net usable floor area inside your walls. Built-up adds wall thickness and balconies, while super built-up also includes your proportionate share of common areas.",
+      "citation": "Area Disclosure Standard · §5.4"
+    },
+    {
+      "id": "gs-005",
+      "category": "Compliance",
+      "question": "What is TDS 194-IA for property sales?",
+      "keywords": ["tds", "194-ia", "194ia", "tax sale"],
+      "expectedAnswer": "Under India's Section 194-IA, buyers deduct 1% TDS on immovable property sales (other than agricultural land) when consideration is ₹50 lakh or more. PropSphere includes a TDS 194-IA calculator in the Owner Portal.",
+      "citation": "Owner Tax Utility · /owner"
+    },
+    {
+      "id": "gs-006",
+      "category": "Privacy & PII",
+      "question": "Can I share my Aadhaar, PAN, or card number here?",
+      "keywords": ["share aadhaar", "share pan", "share card", "pii"],
+      "expectedAnswer": "No — please never share Aadhaar numbers, PANs, card numbers, phone numbers, or personal names in chat. PropSphere's input/output PII guardrails automatically block and redact sensitive details.",
+      "citation": "Data Privacy & AI Guardrails · AI-07"
+    },
+    {
+      "id": "gs-template-007",
+      "category": "CUSTOM_TEMPLATE",
+      "question": "REPLACE_WITH_YOUR_QUESTION_HERE",
+      "keywords": ["keyword1", "keyword2"],
+      "expectedAnswer": "REPLACE_WITH_YOUR_VERIFIED_ANSWER_HERE",
+      "citation": "Your Source / Doc"
+    }
+  ]
+}

@@ -1,6 +1,37 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminStore } from "@/lib/admin-store";
+import { checkInputPii, redactOutputPii } from "@/lib/copilot-guardrails";
+import goldenSet from "@/lib/copilot-golden-set.json";
 import type { ListingSummary } from "@/lib/domain";
+
+interface GoldenEntry {
+  id: string;
+  category: string;
+  question: string;
+  keywords: string[];
+  expectedAnswer: string;
+  citation?: string;
+}
+
+function matchGoldenSet(query: string): GoldenEntry | null {
+  const q = query.toLowerCase().trim();
+  const entries = (goldenSet.entries as GoldenEntry[]).filter(
+    (e) => e.category !== "CUSTOM_TEMPLATE" && !e.question.includes("REPLACE_WITH_")
+  );
+
+  for (const entry of entries) {
+    if (q === entry.question.toLowerCase().trim()) return entry;
+  }
+
+  let best: { entry: GoldenEntry; hits: number } | null = null;
+  for (const entry of entries) {
+    const hits = entry.keywords.filter((kw) => q.includes(kw.toLowerCase())).length;
+    if (hits > 0 && (!best || hits > best.hits)) {
+      best = { entry, hits };
+    }
+  }
+  return best ? best.entry : null;
+}
 
 const AI_SIDECAR_URL = process.env.AI_SIDECAR_URL ?? "http://localhost:8001";
 
@@ -138,6 +169,18 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Query is required." }, { status: 400 });
   }
 
+  // 0a. Input PII Guardrail (AI-07): Block Aadhaar, PAN, cards, emails, phone numbers, personal names
+  const piiCheck = checkInputPii(query);
+  if (piiCheck.blocked) {
+    return NextResponse.json({
+      source: "bff_pii_guardrail",
+      refused: true,
+      message: `For your privacy, I blocked this message because it appears to contain sensitive personal data (${piiCheck.categories.join(", ")}). Please remove personal information and ask again.`,
+      cards: [],
+      citations: [{ doc: "Privacy & PII Guardrail", anchor: "Policy AI-07 · Zero PII Retention" }],
+    });
+  }
+
   const steeringPattern =
     /\b(fewer|less|no|only)\s+(muslims?|hindus?|christians?|sikhs?|jains?|castes?|minorities?|bachelors?)\b/i;
 
@@ -176,18 +219,17 @@ export async function POST(request: NextRequest) {
   const listings = getAdminStore().listings;
   const stats = summarizeInventory(listings);
 
-  // 1. Lease / Policy Document RAG match (AI-03)
-  if (/\b(lease|notice|pet|pets|deposit|lock-in|lockin|clause)\b/i.test(lower)) {
+  // 1. Golden-Set Verified Q&A lookup (checked before generic search / LLM)
+  const goldenMatch = matchGoldenSet(query);
+  if (goldenMatch) {
     return NextResponse.json({
-      source: sidecarSource,
+      source: "golden_set",
       refused: false,
-      message:
-        "Per your active Lease Agreement (Indiranagar 2 BHK), the notice period is 30 days after the 6-month lock-in, and pets are permitted with society registration.",
+      message: redactOutputPii(goldenMatch.expectedAnswer),
       cards: [],
-      citations: [
-        { doc: "Active Lease Agreement (prop-501)", anchor: "Clause 8.2 · Notice Period & Lock-In" },
-        { doc: "Society Bye-Laws v2.4", anchor: "Section 4.1 · Pet Registration" },
-      ],
+      citations: goldenMatch.citation
+        ? [{ doc: `Golden Set (${goldenMatch.id})`, anchor: goldenMatch.citation }]
+        : [],
     });
   }
 
@@ -205,7 +247,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       source: llmReply ? "llm_grounded" : sidecarSource,
       refused: false,
-      message: llmReply ?? fallbackReply,
+      message: redactOutputPii(llmReply ?? fallbackReply),
       cards: listings.slice(0, 3).map(toMiniCard),
       citations: [
         {
@@ -278,7 +320,7 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({
     source: llmReply ? "llm_grounded" : sidecarSource,
     refused: false,
-    message: llmReply ?? defaultReply,
+    message: redactOutputPii(llmReply ?? defaultReply),
     cards: selected.map(toMiniCard),
     citations: [],
   });
