@@ -13,6 +13,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { ListingCard } from "@/components/ListingCard";
+import { HeroDeviceShowcase } from "@/components/HeroDeviceShowcase";
 import { Badge } from "@/components/ui/badge";
 import { RevealBlock, StaggerGrid, StaggerCard } from "@/components/motion/MotionPrimitives";
 import { SEED_LISTINGS } from "@/lib/seed-data";
@@ -160,6 +161,8 @@ export default function HomePage() {
                 </span>
                 <Badge variant="brand">Live Rules</Badge>
               </div>
+
+              <HeroDeviceShowcase />
 
               <div className="mt-4 grid grid-cols-2 gap-3">
                 <div className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-base)] p-3.5">
