@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { SESSION_COOKIE_NAME, verifySessionJwt } from "@/lib/session-crypto";
 import { getAdminStore } from "@/lib/admin-store";
 import { checkInputPii, redactOutputPii } from "@/lib/copilot-guardrails";
+import { getRuntimeSecret } from "@/lib/settings-store";
 import goldenSet from "@/lib/copilot-golden-set.json";
 import type { ListingSummary } from "@/lib/domain";
 
@@ -86,7 +88,7 @@ function summarizeInventory(listings: ListingSummary[]) {
  * Strictly grounded in the registered catalog facts provided in the prompt.
  */
 async function tryLlmSynthesis(query: string, groundedContext: string): Promise<string | null> {
-  const geminiKey = process.env.GEMINI_API_KEY;
+  const geminiKey = getRuntimeSecret("GEMINI_API_KEY");
   if (geminiKey) {
     try {
       const res = await fetch(
@@ -119,7 +121,7 @@ async function tryLlmSynthesis(query: string, groundedContext: string): Promise<
     }
   }
 
-  const openaiKey = process.env.OPENAI_API_KEY;
+  const openaiKey = getRuntimeSecret("OPENAI_API_KEY");
   if (openaiKey) {
     try {
       const res = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -168,6 +170,11 @@ export async function POST(request: NextRequest) {
   if (!query) {
     return NextResponse.json({ error: "Query is required." }, { status: 400 });
   }
+
+  // Cost/abuse gate: only authenticated sessions may invoke paid external LLM synthesis.
+  const sessionToken = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+  const sessionUser = await verifySessionJwt(sessionToken);
+  const canUsePaidLlm = Boolean(sessionUser);
 
   // 0a. Input PII Guardrail (AI-07): Block Aadhaar, PAN, cards, emails, phone numbers, personal names
   const piiCheck = checkInputPii(query);
@@ -241,7 +248,7 @@ export async function POST(request: NextRequest) {
 
   if (isInventoryQuery) {
     const groundedFacts = `Total registered properties: ${stats.verified + stats.pending} (${stats.verified} verified, ${stats.pending} pending review). By intent: ${stats.intentText}. Cities: ${stats.cityText}.`;
-    const llmReply = await tryLlmSynthesis(query, groundedFacts);
+    const llmReply = canUsePaidLlm ? await tryLlmSynthesis(query, groundedFacts) : null;
     const fallbackReply = `We currently have ${listings.length} registered properties in our live catalog (${stats.verified} site/deed verified, ${stats.pending} pending review).\n\n• By intent: ${stats.intentText}\n• Cities covered: ${stats.cityText}\n\nHere are a few featured verified listings:`;
 
     return NextResponse.json({
@@ -311,7 +318,7 @@ export async function POST(request: NextRequest) {
       )
       .join("\n");
 
-  const llmReply = await tryLlmSynthesis(query, groundedContext);
+  const llmReply = canUsePaidLlm ? await tryLlmSynthesis(query, groundedContext) : null;
   const defaultReply =
     matchedListings.length > 0
       ? `Found ${matchedListings.length} matching properties out of ${listings.length} registered listings (carpet-area & Fair-Housing checked):`

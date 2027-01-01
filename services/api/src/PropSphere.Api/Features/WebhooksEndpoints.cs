@@ -36,10 +36,20 @@ public static class WebhooksEndpoints
             ? request.Headers["X-Razorpay-Signature"].FirstOrDefault()
             : request.Headers["Stripe-Signature"].FirstOrDefault();
 
-        var secret = Environment.GetEnvironmentVariable($"WEBHOOK_SECRET_{normalizedProvider.ToUpperInvariant()}")
-            ?? "dev_webhook_secret_change_me";
+        var secret = Environment.GetEnvironmentVariable($"WEBHOOK_SECRET_{normalizedProvider.ToUpperInvariant()}");
+        if (string.IsNullOrWhiteSpace(secret))
+        {
+            return Results.Problem(
+                title: "Webhook secret not configured",
+                detail: "Payment webhooks fail closed when signing secret is missing.",
+                statusCode: StatusCodes.Status503ServiceUnavailable);
+        }
 
-        if (!WebhookSignatureVerifier.VerifyHmacSha256(rawBody, sigHeader ?? string.Empty, secret))
+        var isValidSig = normalizedProvider == "stripe"
+            ? VerifyStripeSignature(rawBody, sigHeader ?? string.Empty, secret)
+            : WebhookSignatureVerifier.VerifyHmacSha256(rawBody, sigHeader ?? string.Empty, secret);
+
+        if (!isValidSig)
         {
             return Results.Problem(title: "Invalid webhook signature", statusCode: StatusCodes.Status401Unauthorized);
         }
@@ -82,5 +92,38 @@ public static class WebhooksEndpoints
 
         await db.SaveChangesAsync(ct);
         return Results.Ok(new { deduplicated = false, webhookId = webhook.Id, eventId });
+    }
+
+    private static bool VerifyStripeSignature(string rawBody, string sigHeader, string secret)
+    {
+        if (string.IsNullOrWhiteSpace(sigHeader)) return false;
+        var parts = sigHeader.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        string? timestamp = null;
+        string? v1Sig = null;
+
+        foreach (var part in parts)
+        {
+            if (part.StartsWith("t=", StringComparison.Ordinal)) timestamp = part[2..];
+            else if (part.StartsWith("v1=", StringComparison.Ordinal)) v1Sig = part[3..];
+        }
+
+        if (string.IsNullOrWhiteSpace(timestamp) || string.IsNullOrWhiteSpace(v1Sig)) return false;
+        if (long.TryParse(timestamp, out var tsSeconds))
+        {
+            var ageSeconds = Math.Abs(DateTimeOffset.UtcNow.ToUnixTimeSeconds() - tsSeconds);
+            if (ageSeconds > 300) return false; // 5-minute replay protection
+        }
+        else
+        {
+            return false;
+        }
+
+        var signedPayload = $"{timestamp}.{rawBody}";
+        using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(secret));
+        var computed = Convert.ToHexString(hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(signedPayload))).ToLowerInvariant();
+
+        var a = System.Text.Encoding.UTF8.GetBytes(computed);
+        var b = System.Text.Encoding.UTF8.GetBytes(v1Sig.ToLowerInvariant());
+        return a.Length == b.Length && System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(a, b);
     }
 }

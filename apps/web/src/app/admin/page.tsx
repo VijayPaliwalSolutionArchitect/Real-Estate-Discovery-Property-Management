@@ -153,6 +153,12 @@ export default function AdminCommandCenterPage() {
 
         <div className="flex items-center gap-2">
           <Link
+            href="/admin/settings"
+            className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-raised)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--brand-primary)]"
+          >
+            Settings &amp; Keys
+          </Link>
+          <Link
             href="/admin/verification"
             className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-raised)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--brand-primary)]"
           >

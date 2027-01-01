@@ -18,9 +18,9 @@ export default function LoginPage() {
   const router = useRouter();
   const { refreshSession } = useAuth();
   const [mode, setMode] = useState<"USER" | "ADMIN">("USER");
-  const [email, setEmail] = useState("aarav.sharma@propsphere.ai");
-  const [password, setPassword] = useState("PropSphere@2027");
-  const [mfaCode, setMfaCode] = useState("482910");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [mfaCode, setMfaCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -29,7 +29,9 @@ export default function LoginPage() {
     setMode(next);
     setError(null);
     setSuccess(null);
-    setEmail(next === "ADMIN" ? "admin@propsphere.ai" : "aarav.sharma@propsphere.ai");
+    setEmail("");
+    setPassword("");
+    setMfaCode("");
   }
 
   async function handleSubmit(e: React.FormEvent) {

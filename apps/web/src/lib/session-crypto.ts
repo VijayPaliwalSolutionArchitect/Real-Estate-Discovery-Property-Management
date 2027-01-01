@@ -1,5 +1,7 @@
 import { SignJWT, jwtVerify } from "jose";
 
+export const SESSION_COOKIE_NAME = "ps_session";
+
 export interface BffSessionUser {
   userId: string;
   orgId: string;
@@ -12,15 +14,31 @@ export interface BffSessionUser {
   exp?: number;
 }
 
+const globalForSecret = globalThis as unknown as { __psEphemeralDevSecret?: string };
+
+/**
+ * Fail-closed JWT signing secret resolution:
+ * - In production, BFF_SESSION_SECRET MUST be set (>= 32 chars). Never falls back to a hardcoded string.
+ * - In local development only, generates a random per-process ephemeral secret if unset.
+ */
 function getJwtSecretKey(): Uint8Array {
-  const secret =
-    process.env.BFF_SESSION_SECRET ||
-    "dev_only_insecure_fallback_secret_change_in_production_32b";
-  return new TextEncoder().encode(secret);
+  const configured = process.env.BFF_SESSION_SECRET;
+  if (configured && configured.length >= 32) {
+    return new TextEncoder().encode(configured);
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("CRITICAL: BFF_SESSION_SECRET (>= 32 chars) must be set in production.");
+  }
+  if (!globalForSecret.__psEphemeralDevSecret) {
+    const bytes = new Uint8Array(32);
+    crypto.getRandomValues(bytes);
+    globalForSecret.__psEphemeralDevSecret = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  return new TextEncoder().encode(globalForSecret.__psEphemeralDevSecret);
 }
 
 /**
- * Signs a real HS256 JWT stored inside the HttpOnly SameSite=Lax BFF cookie (§8.2, §8.3).
+ * Signs an HS256 JWT stored inside the HttpOnly SameSite=Lax BFF cookie (§8.2, §8.3).
  * Browser JavaScript never reads or stores the raw JWT in memory/localStorage.
  */
 export async function signSessionJwt(
@@ -38,7 +56,7 @@ export async function signSessionJwt(
 }
 
 /**
- * Verifies the HS256 JWT from the HttpOnly BFF cookie.
+ * Verifies the HS256 JWT from the HttpOnly BFF cookie. Fail-closed on any missing/invalid token.
  */
 export async function verifySessionJwt(token: string | undefined): Promise<BffSessionUser | null> {
   if (!token) return null;
@@ -51,8 +69,8 @@ export async function verifySessionJwt(token: string | undefined): Promise<BffSe
       return null;
     }
     return {
-      userId: String(payload.userId ?? payload.sub ?? "usr-001"),
-      orgId: String(payload.orgId ?? "org-demo-001"),
+      userId: String(payload.userId ?? payload.sub ?? ""),
+      orgId: String(payload.orgId ?? ""),
       email: payload.email,
       name: String(payload.name ?? payload.email.split("@")[0]),
       role: payload.role,

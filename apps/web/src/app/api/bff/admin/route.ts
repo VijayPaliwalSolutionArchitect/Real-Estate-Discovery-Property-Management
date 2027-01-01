@@ -1,11 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminStore } from "@/lib/admin-store";
+import { SESSION_COOKIE_NAME, verifySessionJwt } from "@/lib/session-crypto";
+
+const ALLOWED_ADMIN_ROLES = new Set(["ADMIN", "FINANCE", "COMPLIANCE"]);
+
+async function requireAdmin(request: NextRequest) {
+  const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+  const user = await verifySessionJwt(token);
+  if (!user) {
+    return { error: NextResponse.json({ error: "Authentication required." }, { status: 401 }) };
+  }
+  if (!ALLOWED_ADMIN_ROLES.has(user.role) || !user.mfaVerified) {
+    return { error: NextResponse.json({ error: "MFA-verified admin role required." }, { status: 403 }) };
+  }
+  return { user };
+}
 
 /**
- * Admin Command Center BFF API:
- * Manages Properties (verify/promote/delete), CMS Studio config, and Email Campaigns.
+ * Admin Command Center BFF API — Fail-Closed RBAC + MFA Guarded:
+ * Manages Properties (verify/promote), CMS Studio config, and Email Campaigns.
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const auth = await requireAdmin(request);
+  if ("error" in auth) return auth.error;
+
   const store = getAdminStore();
   return NextResponse.json({
     listings: store.listings,
@@ -15,6 +33,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requireAdmin(request);
+  if ("error" in auth) return auth.error;
+
   const body = await request.json().catch(() => null);
   if (!body || typeof body.action !== "string") {
     return NextResponse.json({ error: "Invalid action payload." }, { status: 400 });
@@ -56,8 +77,8 @@ export async function POST(request: NextRequest) {
         segment: body.segment ?? "VERIFIED_BUYERS",
         subject: String(body.subject ?? "New Verified Properties"),
         body: String(body.body ?? ""),
-        status: "SENT" as const,
-        recipients: Number(body.recipients ?? 850),
+        status: "DRAFT" as const,
+        recipients: Number(body.recipients ?? 0),
         openRatePct: 0,
         clickRatePct: 0,
         sentAt: new Date().toISOString(),

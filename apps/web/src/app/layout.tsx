@@ -80,6 +80,12 @@ export default function RootLayout({
                   Skip to main content
                 </a>
                 <MotionShell>
+                  <div
+                    role="status"
+                    className="border-b border-amber-500/35 bg-amber-500/15 px-4 py-1.5 text-center text-[11px] font-semibold tracking-wide text-amber-200"
+                  >
+                    DEMO / SIMULATED ENVIRONMENT — Sample listings, RERA badges, payments &amp; ledgers are simulated. Do not enter real money or PII.
+                  </div>
                   <Navbar />
                   <main id="main-content" className="flex-1 overflow-x-clip">
                     {children}

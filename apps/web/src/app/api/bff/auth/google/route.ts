@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { signSessionJwt } from "@/lib/session-crypto";
-import { SESSION_COOKIE_NAME } from "../../session/route";
+import { SESSION_COOKIE_NAME, signSessionJwt } from "@/lib/session-crypto";
 
 /**
  * Google OIDC Sign-On endpoint (§8.3):
@@ -27,15 +26,25 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ redirectUrl: authUrl.toString() });
   }
 
+  // Fail closed in production when GOOGLE_CLIENT_ID is not configured
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json(
+      { error: "Google OIDC is not configured on this server (missing GOOGLE_CLIENT_ID)." },
+      { status: 503 }
+    );
+  }
+
+  // Dev-only sandbox login never grants unverified ADMIN privileges
+  const safeDevRole = "BUYER";
   const user = {
-    userId: targetRole === "ADMIN" ? "usr-google-admin" : "usr-google-user",
+    userId: "usr-google-dev",
     orgId: "11111111-1111-1111-1111-111111111111",
     email,
-    name: targetRole === "ADMIN" ? "Vijay Paliwal (Google SSO Admin)" : "Aarav Sharma (Google)",
-    role: targetRole,
+    name: "Sandbox User (Google Dev)",
+    role: safeDevRole,
     marketCode: "IN",
     authProvider: "GOOGLE_OIDC" as const,
-    mfaVerified: targetRole === "ADMIN",
+    mfaVerified: false,
   };
 
   const isHttps =

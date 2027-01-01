@@ -87,14 +87,30 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-// Resolve OrgId/UserId from BFF-forwarded headers in development; production uses signed JWT/mTLS from BFF (§8.3)
+// Fail-closed tenancy header resolution (§8.3):
+// - In Development: accepts BFF-forwarded X-Org-Id / X-User-Id headers for local testing.
+// - Outside Development: requires X-Internal-Gateway-Secret matching INTERNAL_GATEWAY_SECRET env var.
 app.Use(async (ctx, next) =>
 {
-    var tenant = ctx.RequestServices.GetRequiredService<TenantContext>();
-    if (ctx.Request.Headers.TryGetValue("X-Org-Id", out var orgHeader) && Guid.TryParse(orgHeader, out var orgId))
-        tenant.OrgId = orgId;
-    if (ctx.Request.Headers.TryGetValue("X-User-Id", out var userHeader) && Guid.TryParse(userHeader, out var userId))
-        tenant.UserId = userId;
+    var isDev = app.Environment.IsDevelopment();
+    var expectedGatewaySecret = Environment.GetEnvironmentVariable("INTERNAL_GATEWAY_SECRET");
+    var providedGatewaySecret = ctx.Request.Headers["X-Internal-Gateway-Secret"].FirstOrDefault();
+
+    var headersTrusted = isDev || (
+        !string.IsNullOrWhiteSpace(expectedGatewaySecret) &&
+        !string.IsNullOrWhiteSpace(providedGatewaySecret) &&
+        System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+            System.Text.Encoding.UTF8.GetBytes(providedGatewaySecret),
+            System.Text.Encoding.UTF8.GetBytes(expectedGatewaySecret)));
+
+    if (headersTrusted)
+    {
+        var tenant = ctx.RequestServices.GetRequiredService<TenantContext>();
+        if (ctx.Request.Headers.TryGetValue("X-Org-Id", out var orgHeader) && Guid.TryParse(orgHeader, out var orgId))
+            tenant.OrgId = orgId;
+        if (ctx.Request.Headers.TryGetValue("X-User-Id", out var userHeader) && Guid.TryParse(userHeader, out var userId))
+            tenant.UserId = userId;
+    }
     await next();
 });
 
