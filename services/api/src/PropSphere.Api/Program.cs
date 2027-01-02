@@ -26,6 +26,18 @@ builder.Services.AddRateLimiter(options =>
         opt.PermitLimit = 60;
         opt.QueueLimit = 5;
     });
+    options.AddFixedWindowLimiter("leads", opt =>
+    {
+        opt.Window = TimeSpan.FromMinutes(1);
+        opt.PermitLimit = 30;
+        opt.QueueLimit = 2;
+    });
+    options.AddFixedWindowLimiter("webhooks", opt =>
+    {
+        opt.Window = TimeSpan.FromMinutes(1);
+        opt.PermitLimit = 120;
+        opt.QueueLimit = 10;
+    });
 });
 
 // MarketProfile config-driven (India-first per §3.1, CMP-01)

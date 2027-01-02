@@ -20,7 +20,7 @@ public static class LeadsAndTrustEndpoints
 {
     public static void MapLeadsAndTrustEndpoints(this IEndpointRouteBuilder app)
     {
-        var leads = app.MapGroup("/api/v1/leads").WithTags("Leads");
+        var leads = app.MapGroup("/api/v1/leads").WithTags("Leads").RequireRateLimiting("leads");
         leads.MapPost("/", CreateLeadAsync)
             .AddEndpointFilter<IdempotencyEndpointFilter>()
             .WithName("CreateLead");

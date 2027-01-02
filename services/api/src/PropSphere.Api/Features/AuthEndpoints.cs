@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using PropSphere.Api.Domain;
 using PropSphere.Api.Infrastructure;
@@ -25,8 +26,25 @@ public static class AuthEndpoints
         return group;
     }
 
-    private static async Task<IResult> RefreshAsync(RefreshRequest req, AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> RefreshAsync(
+        RefreshRequest req,
+        AppDbContext db,
+        IHostEnvironment env,
+        CancellationToken ct)
     {
+        var jwtSecret = Environment.GetEnvironmentVariable("JWT_SECRET");
+        if (string.IsNullOrWhiteSpace(jwtSecret) || jwtSecret.Length < 32)
+        {
+            if (!env.IsDevelopment())
+            {
+                return Results.Problem(
+                    title: "JWT signing secret not configured",
+                    detail: "JWT_SECRET (>= 32 chars) must be configured outside Development.",
+                    statusCode: StatusCodes.Status503ServiceUnavailable);
+            }
+            jwtSecret = "dev-only-propsphere-jwt-secret-change-in-production";
+        }
+
         var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(req.RefreshToken)));
         var existing = await db.RefreshTokens.FirstOrDefaultAsync(t => t.TokenHash == hash, ct);
         if (existing is null)
@@ -64,7 +82,30 @@ public static class AuthEndpoints
         });
 
         await db.SaveChangesAsync(ct);
-        return Results.Ok(new { refreshToken = rawNext, expiresIn = 900 });
+
+        const int accessTtlSeconds = 900;
+        var accessToken = MintAccessJwt(existing.UserId, jwtSecret, now, accessTtlSeconds);
+        return Results.Ok(new { accessToken, refreshToken = rawNext, expiresIn = accessTtlSeconds, tokenType = "Bearer" });
+    }
+
+    private static string MintAccessJwt(Guid userId, string secret, DateTimeOffset now, int ttlSeconds)
+    {
+        static string Base64Url(byte[] bytes) =>
+            Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+
+        var header = Base64Url(Encoding.UTF8.GetBytes("""{"alg":"HS256","typ":"JWT"}"""));
+        var payloadJson = JsonSerializer.Serialize(new
+        {
+            sub = userId.ToString(),
+            typ = "access",
+            iat = now.ToUnixTimeSeconds(),
+            exp = now.AddSeconds(ttlSeconds).ToUnixTimeSeconds()
+        });
+        var payload = Base64Url(Encoding.UTF8.GetBytes(payloadJson));
+        var signingInput = $"{header}.{payload}";
+        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
+        var sig = Base64Url(hmac.ComputeHash(Encoding.UTF8.GetBytes(signingInput)));
+        return $"{signingInput}.{sig}";
     }
 
     private static IResult GetMe(TenantContext tenant)

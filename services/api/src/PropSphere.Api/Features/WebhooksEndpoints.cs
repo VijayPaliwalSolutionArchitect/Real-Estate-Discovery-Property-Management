@@ -13,7 +13,7 @@ public static class WebhooksEndpoints
 {
     public static RouteGroupBuilder MapWebhooksEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/v1/webhooks").WithTags("Webhooks");
+        var group = app.MapGroup("/api/v1/webhooks").WithTags("Webhooks").RequireRateLimiting("webhooks");
         group.MapPost("/payments/{provider}", ReceivePaymentWebhookAsync)
             .WithName("ReceivePaymentWebhook");
         return group;
