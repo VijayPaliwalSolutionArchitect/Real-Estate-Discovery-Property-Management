@@ -15,7 +15,7 @@
 | `PS-03` | P1 | Uncaught Webhook JSON Exception | **Fixed** | `services/api/src/PropSphere.Api/Features/WebhooksEndpoints.cs:57` |
 | `PS-04` | P0 | Unauthenticated `CreateLeadAsync` Tenant Check | Open (Backlog) | `LeadsAndTrustEndpoints.cs` |
 | `PS-05` | P0 | Split-Brain In-Memory Admin Store | Open (Backlog) | `apps/web/src/lib/admin-store.ts`, `api/bff/admin/route.ts` |
-| `PS-06` | P0 | Google OIDC Callback Not Implemented | Open (Backlog) | `apps/web/src/app/api/bff/auth/google/route.ts` |
+| `PS-06` | P0 | Google OIDC Callback Not Implemented | **Partial (CSRF `state` Cookie Added)** | `apps/web/src/app/api/bff/auth/google/route.ts` |
 | `PS-07` | P0 | File-Backed Settings Vault | Open (Backlog) | `apps/web/src/lib/settings-store.ts` |
 | `PS-08` | P1 | Refresh Token Endpoint Missing Access JWT Issuance | **Fixed** | `services/api/src/PropSphere.Api/Features/AuthEndpoints.cs` |
 | `PS-09` | P1 | DB Fallback & Missing Rate Limit Policies | **Fixed** | `services/api/src/PropSphere.Api/Program.cs` |
