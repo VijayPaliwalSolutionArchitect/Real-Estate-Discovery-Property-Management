@@ -18,7 +18,7 @@
 | `PS-06` | P0 | Google OIDC Callback Not Implemented | Open (Backlog) | `apps/web/src/app/api/bff/auth/google/route.ts` |
 | `PS-07` | P0 | File-Backed Settings Vault | Open (Backlog) | `apps/web/src/lib/settings-store.ts` |
 | `PS-08` | P1 | Refresh Token Endpoint Missing Access JWT Issuance | Open (Backlog) | `services/api/src/PropSphere.Api/Features/AuthEndpoints.cs` |
-| `PS-09` | P1 | Rate Limit Policy Missing on Public/Webhook Routes | Open (Backlog) | `services/api/src/PropSphere.Api/Program.cs` |
+| `PS-09` | P1 | DB Fallback & Missing Rate Limit Policies | **Partial (Prod DB Fail-Closed Fixed)** | `services/api/src/PropSphere.Api/Program.cs` |
 | `PS-10` | P1 | PostgreSQL RLS Policy & Migration Parity | Open (Backlog) | `Program.cs`, `docs/CHANGING_DB_TO_POSTGRESQL.md` |
 
 ---
@@ -52,8 +52,9 @@
 ### `PS-08` · P1 · `/api/v1/auth/refresh` Only Returns `refreshToken`
 - **Issue:** `RefreshAsync` rotates the DB `RefreshToken` hash with reuse-detection family revocation, but does not mint/return a signed short-lived access JWT.
 
-### `PS-09` · P1 · Missing Rate Limiters on Leads & Webhooks
-- **Issue:** Only `auth` and `ai` fixed-window policies exist in `Program.cs`. Add rate limits on `/api/v1/leads` and `/api/v1/webhooks`.
+### `PS-09` · P1 · Prod DB Fallback & Missing Rate Limiters on Leads/Webhooks
+- **Fixed (DB Fallback):** `Program.cs` now fails closed outside `Development` when neither `ConnectionStrings:DefaultConnection` nor `DATABASE_URL` is configured (removed silent hardcoded Postgres fallback in non-dev environments).
+- **Remaining:** Only `auth` and `ai` fixed-window policies exist in `Program.cs`. Add rate limits on `/api/v1/leads` and `/api/v1/webhooks`.
 
 ### `PS-10` · P1 · PostgreSQL RLS & Disposable Staging E2E Verification
 - **Issue:** Verify `RlsSessionInterceptor` + PostgreSQL RLS policies against a real PostgreSQL 16 + PostGIS database in CI rather than relying solely on SQLite dev mode.

@@ -56,8 +56,16 @@ if (useSqlite)
 else
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-        ?? Environment.GetEnvironmentVariable("DATABASE_URL")
-        ?? "Host=localhost;Port=5432;Database=propsphere_db;Username=propsphere;Password=propsphere_dev_change_me";
+        ?? Environment.GetEnvironmentVariable("DATABASE_URL");
+
+    if (string.IsNullOrWhiteSpace(connectionString))
+    {
+        if (!builder.Environment.IsDevelopment())
+        {
+            throw new InvalidOperationException("DATABASE_URL or ConnectionStrings:DefaultConnection must be set outside Development.");
+        }
+        connectionString = "Host=localhost;Port=5432;Database=propsphere_db;Username=propsphere;Password=propsphere_dev_change_me";
+    }
 
     builder.Services.AddDbContext<AppDbContext>((sp, options) =>
     {
