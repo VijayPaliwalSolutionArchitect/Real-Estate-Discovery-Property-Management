@@ -35,14 +35,29 @@ public static class LeadsAndTrustEndpoints
         AppDbContext db,
         CancellationToken ct)
     {
+        if (string.IsNullOrWhiteSpace(req.ContactName) || string.IsNullOrWhiteSpace(req.ContactPhoneE164) || req.ContactPhoneE164.Trim().Length < 4)
+        {
+            return Results.Problem(title: "Valid contact name and phone number are required.", statusCode: StatusCodes.Status400BadRequest);
+        }
+
         var listing = await db.Listings.AsNoTracking().FirstOrDefaultAsync(l => l.Id == req.ListingId, ct);
         if (listing is null || listing.Status != ListingStatus.Active)
         {
             return Results.Problem(title: "Active listing not found", statusCode: StatusCodes.Status404NotFound);
         }
 
+        var cleanPhone = (req.ContactPhoneE164 ?? string.Empty).Trim();
+        var cleanName = (req.ContactName ?? string.Empty).Trim();
+        if (cleanName.Length < 2 || cleanPhone.Length < 6)
+        {
+            return Results.Problem(
+                title: "Invalid lead contact details",
+                detail: "ContactName (>= 2 chars) and ContactPhoneE164 (>= 6 chars) are required.",
+                statusCode: StatusCodes.Status400BadRequest);
+        }
+
         // LEAD-01: Hash phone for 24h dedupe without exposing raw PII in logs
-        var phoneHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(req.ContactPhoneE164.Trim())));
+        var phoneHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(cleanPhone)));
         var dedupeWindow = DateTimeOffset.UtcNow.AddHours(-24);
 
         var duplicate = await db.Leads
@@ -58,13 +73,15 @@ public static class LeadsAndTrustEndpoints
         short score = req.OtpVerified ? (short)75 : (short)45;
         var explanation = JsonSerializer.Serialize(new { otpVerified = req.OtpVerified, baseIntent = "active_listing" });
 
+        var maskedPhone = cleanPhone.Length >= 4 ? $"masked:{cleanPhone[^4..]}" : "masked:****";
+
         var lead = new Lead
         {
             OrgId = listing.OrgId,
             ListingId = listing.Id,
-            ContactName = req.ContactName.Trim(),
+            ContactName = cleanName,
             ContactPhoneHash = phoneHash,
-            ContactPhoneEnc = $"masked:{req.ContactPhoneE164[^4..]}", // Masked until consent (LEAD-06)
+            ContactPhoneEnc = maskedPhone, // Masked until consent (LEAD-06)
             OtpVerified = req.OtpVerified,
             LeadScore = score,
             ScoreExplanationJson = explanation

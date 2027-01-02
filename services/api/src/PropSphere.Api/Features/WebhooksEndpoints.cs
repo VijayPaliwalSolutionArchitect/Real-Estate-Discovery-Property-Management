@@ -54,7 +54,16 @@ public static class WebhooksEndpoints
             return Results.Problem(title: "Invalid webhook signature", statusCode: StatusCodes.Status401Unauthorized);
         }
 
-        using var doc = JsonDocument.Parse(rawBody);
+        JsonDocument doc;
+        try
+        {
+            doc = JsonDocument.Parse(rawBody);
+        }
+        catch (JsonException)
+        {
+            return Results.Problem(title: "Malformed JSON webhook payload", statusCode: StatusCodes.Status400BadRequest);
+        }
+        using var _ = doc;
         var eventId = doc.RootElement.TryGetProperty("id", out var idProp) ? idProp.GetString() : null;
         var eventType = doc.RootElement.TryGetProperty("event", out var evProp) ? evProp.GetString() : "payment.unknown";
 

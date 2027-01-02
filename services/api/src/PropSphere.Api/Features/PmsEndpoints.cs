@@ -104,7 +104,11 @@ public static class PmsEndpoints
 
         var monthStart = new DateOnly(req.BillingMonth.Year, req.BillingMonth.Month, 1);
         var activeLeases = await db.Leases
-            .Where(l => l.Status == LeaseStatus.Active && l.StartDate <= monthStart.AddMonths(1).AddDays(-1) && l.EndDate >= monthStart)
+            .Where(l =>
+                l.OrgId == tenant.OrgId.Value &&
+                l.Status == LeaseStatus.Active &&
+                l.StartDate <= monthStart.AddMonths(1).AddDays(-1) &&
+                l.EndDate >= monthStart)
             .ToListAsync(ct);
 
         var createdInvoices = 0;
